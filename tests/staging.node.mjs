@@ -234,12 +234,7 @@ test('Firebase local server applies rewrite and overlapping cache headers correc
   const require = createRequire(import.meta.url);
   // Same server dependency used by the pinned Firebase Hosting emulator; no cloud calls.
   const firebaseRequire = createRequire(require.resolve('firebase-tools/package.json'));
-  // Hosting CI runs on Linux. Superstatic's old glob-slash utility otherwise
-  // turns URL globs into Windows filesystem separators, breaking its matcher.
-  const globSlash = firebaseRequire('glob-slash');
-  const originalNormalize = globSlash.normalize;
-  if (process.platform === 'win32') globSlash.normalize = value => path.posix.normalize(path.posix.join('/', value));
-  t.after(() => { globSlash.normalize = originalNormalize; });
+  // Superstatic 12 handles URL globs directly on Windows and Linux.
   const superstatic = firebaseRequire('superstatic').default;
   const config = JSON.parse(read('firebase.json')).hosting;
   const targets = JSON.parse(read('.firebaserc')).targets;
