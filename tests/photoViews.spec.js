@@ -5,9 +5,16 @@ const photos = [
   { id: 'photo-2', dataUrl: 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=', caption: 'Second photo' },
 ];
 
-
-
-
+async function expectAlignedPhoto(viewer, end = false) {
+  const offsets = await viewer.evaluate(async (element, end) => {
+    const distance = () => Math.abs((end ? element.scrollWidth - element.clientWidth : 0) - element.scrollLeft);
+    // Check immediately and after the compositor has delivered any pending scroll.
+    const initial = distance();
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return [initial, distance()];
+  }, end);
+  for (const offset of offsets) expect(offset).toBeLessThan(3);
+}
 
 test('editable photo slides preserve captions and removal in the draft', async ({ page }) => {
   await page.addInitScript((photos) => {
@@ -23,10 +30,10 @@ test('editable photo slides preserve captions and removal in the draft', async (
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const viewer = page.getByTestId('photo-swipe-viewer');
   await page.getByRole('button', { name: 'Previous photo', exact: true }).click();
-  expect(await viewer.evaluate(element => Math.abs(element.scrollLeft))).toBeLessThan(3);
+  await expectAlignedPhoto(viewer);
   await expect(page.getByText('1 / 2', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Next photo', exact: true }).click();
-  expect(await viewer.evaluate(element => Math.abs(element.scrollWidth - element.clientWidth - element.scrollLeft))).toBeLessThan(3);
+  await expectAlignedPhoto(viewer, true);
   await expect(page.getByText('2 / 2', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Remove photo 2', exact: true }).click();
   await expect(page.getByTestId('photo-swipe-viewer').locator('img')).toHaveCount(1);

@@ -1,4 +1,4 @@
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { ref, watch } from 'vue';
 import PhotoSlider from './PhotoSlider.vue';
 import { idea } from '../../stories/support/fixtures.js';
@@ -45,6 +45,12 @@ export const EditActions = { name: 'Caption, remove and preview events', args: {
   const canvas = within(canvasElement);
   await userEvent.type(canvas.getByRole('textbox', { name: 'Caption for photo 1' }), 'Updated caption');
   await expect(args.onCaptionChange).toHaveBeenCalled();
+  const next = canvas.getByRole('button', { name: 'Next photo' });
+  await userEvent.click(next);
+  await waitFor(() => expect(canvas.getByRole('button', { name: 'Show photo 2' })).toHaveAttribute('aria-current', 'true'));
+  await expect(next).toBeDisabled();
+  await userEvent.click(canvas.getByRole('button', { name: 'Previous photo' }));
+  await waitFor(() => expect(canvas.getByRole('button', { name: 'Show photo 1' })).toHaveAttribute('aria-current', 'true'));
   await userEvent.click(canvas.getByRole('button', { name: 'Remove photo 1' }));
   await expect(args.onRemove).toHaveBeenCalledWith(0);
 } };

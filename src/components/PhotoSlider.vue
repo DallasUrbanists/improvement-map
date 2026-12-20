@@ -73,7 +73,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 
 const props = defineProps({
   photos: { type: Array, default: () => [] },
@@ -84,6 +84,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['update:activeIndex', 'remove', 'caption-change', 'preview']);
 const photoViewer = ref(null);
+let alignmentFrame;
 const viewerStyle = {
   height: 'min(50vh, 28rem)',
   maxHeight: 'calc(100dvh - 17rem)',
@@ -109,12 +110,22 @@ function scrollToPhoto(index, behavior = 'smooth') {
   const viewer = photoViewer.value;
   if (!viewer) return;
   const targetIndex = Math.max(0, Math.min(index, props.photos.length - 1));
-  // Programmatic scrolling must honor the same motion preference as transitions.
-  const scrollBehavior = behavior === 'smooth' && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : behavior;
-  viewer.scrollTo({ left: targetIndex * photoScrollAdvance(viewer), behavior: scrollBehavior });
+  cancelAnimationFrame(alignmentFrame);
+  const left = targetIndex * photoScrollAdvance(viewer);
+  if (behavior !== 'smooth' || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    viewer.scrollTo({ left, behavior });
+    return;
+  }
+  viewer.scrollTo({ left, behavior: 'instant' });
+  // Chromium can apply one last frame of an interrupted smooth scroll.
+  // Restore the chosen slide if that frame moved it away from its snap point.
+  alignmentFrame = requestAnimationFrame(() => {
+    if (Math.abs(viewer.scrollLeft - left) > 1) viewer.scrollTo({ left, behavior: 'instant' });
+  });
 }
 
 onMounted(() => scrollToPhoto(props.activeIndex, 'auto'));
+onBeforeUnmount(() => cancelAnimationFrame(alignmentFrame));
 
 defineExpose({ scrollToPhoto });
 </script>

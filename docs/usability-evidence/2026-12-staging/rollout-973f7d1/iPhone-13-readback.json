@@ -1,0 +1,29 @@
+{
+  "name": "iPhone 13",
+  "sha": "973f7d195866b814b60733929f0978817ec6525e",
+  "codes": [
+    [
+      "verification",
+      200
+    ],
+    [
+      "suggestions",
+      200
+    ],
+    [
+      "4",
+      200
+    ],
+    [
+      "suggestions",
+      200
+    ],
+    [
+      "4",
+      200
+    ]
+  ],
+  "errors": [],
+  "blockedAppWrites": 0,
+  "step": "passed"
+}

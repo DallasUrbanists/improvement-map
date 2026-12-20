@@ -4,7 +4,7 @@
 
 **One approved test submission was saved with a photo during simultaneous simulated map, OpenStreetMap and summary outages.** [Staging idea 4](https://map-staging-143738155808.web.app/suggestion/4) remains available for review. Production was unchanged.
 
-## Published release
+## Acceptance release
 
 | Check | Result |
 | --- | --- |
@@ -20,6 +20,23 @@
 The [parallel browser workflow](https://github.com/DallasUrbanists/improvement-map/actions/runs/50640407352) passed all 472 mobile UX cases, 241 unit cases, 28 diagram cases and 6 presentation socket cases. The advisory app job recorded 105 passes, three failures and two passes on retry. Its green workflow status includes advisory results.
 
 The speech test assumed that a fresh CI profile with no Maps key could use a standard map pin. It now loads the shared Maps and marker fixtures. The contact navigation test now dismisses the open contact panel with Escape and verifies focus before switching to Photos. Both cases passed on desktop and mobile Chromium. Photo scrolling and presentation retry checks also passed in isolated reruns. No screenshot baseline or product behavior changed to satisfy these checks.
+
+## Follow-up checks
+
+[Build 973f7d1](https://github.com/DallasUrbanists/improvement-map/actions/runs/50642222515) changed tests and documentation only. Its application bundle was identical to the acceptance build. All deployment checks passed again. A warm client reloaded the staging metadata and opened offline. The [parallel tests](https://github.com/DallasUrbanists/improvement-map/actions/runs/50642222503) passed 241 unit cases and 109 of 110 app cases. The remaining failure was mobile photo alignment when reduced motion interrupted a slide.
+
+On this build, fresh Pixel 5 and iPhone 13 profiles both passed verified list, detail, representatives, Streetmix and recommendation reads. They opened idea 4 from its direct link, decoded the 600 × 360 photo, rotated to 568 × 320, closed the viewer, confirmed focus returned to the thumbnail and reloaded the idea. The first local test configuration blocked the alternate Firebase verification host. The corrected run used the same allowed verification hosts as the verified staging smoke. No app writes were made.
+
+| Profile | Detail | Open photo | Response codes |
+| --- | --- | --- | --- |
+| Pixel 5, light | [Idea](../usability-evidence/2026-12-staging/rollout-973f7d1/Pixel-5-detail.png) | [Photo](../usability-evidence/2026-12-staging/rollout-973f7d1/Pixel-5-photo.png) | [Results](../usability-evidence/2026-12-staging/rollout-973f7d1/Pixel-5-readback.json) |
+| iPhone 13, dark | [Idea](../usability-evidence/2026-12-staging/rollout-973f7d1/iPhone-13-detail.png) | [Photo](../usability-evidence/2026-12-staging/rollout-973f7d1/iPhone-13-photo.png) | [Results](../usability-evidence/2026-12-staging/rollout-973f7d1/iPhone-13-readback.json) |
+
+### Reduced motion during a photo change
+
+The original mobile photo test failed three times in eight local runs. Chromium applied one last animation frame after the slide had returned to the first photo, leaving a gap of up to 22 pixels. Measuring after the next frame reproduced a gap of at least three pixels in 13 of 14 trials. The slider now restores the chosen position if that frame displaced it. A newer navigation cancels the correction. The [test](../../tests/photoViews.spec.js) keeps the same tolerance and checks both the immediate and settled positions.
+
+After the change all 14 measurements, eight repeated mobile checks and 12 focused [PhotoSlider stories in both themes](https://map-staging-143738155808.web.app/storybook/?path=/story/components-media-photoslider--edit-actions) passed locally. Visual review is pending.
 
 ## Live acceptance
 
