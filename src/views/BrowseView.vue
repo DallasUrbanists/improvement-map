@@ -4,6 +4,7 @@
     class="idea-list-tray"
     :open="workspace.isList.value"
     :items="browseItems"
+    :show-empty="!workspace.isLoading.value && !workspace.listError.value"
     :sort-index="sortIndex"
     :theme="isDark ? 'dark' : 'light'"
     @update:sort-index="sortIndex = $event"
@@ -13,13 +14,14 @@
     @scroll="onListScroll"
   >
     <template #status>
-      <p v-if="bookmarkNotice" class="idea-notice" role="alert">{{ bookmarkNotice }}</p>
-      <p class="sr-only" role="status">{{ bookmarkMessage }}</p>
-      <p v-if="workspace.isLoading.value && !browseItems.length" class="idea-empty" role="status">Loading ideas…</p>
+      <BookmarkFeedback :notice="bookmarkNotice" :message="bookmarkMessage" />
+      <p v-if="workspace.isLoading.value" :class="browseItems.length ? 'idea-notice' : 'idea-empty'" role="status">
+        {{ browseItems.length ? 'Refreshing ideas…' : 'Loading ideas…' }}
+      </p>
       <div v-else-if="workspace.listError.value" class="idea-notice" role="alert">
         <p>{{ workspace.listError.value }}</p><button class="map-ui-button" @click="workspace.refreshData()">Retry</button>
       </div>
-      <p v-else-if="workspace.locationError.value" class="idea-notice" role="status">
+      <p v-if="workspace.locationError.value" class="idea-notice" role="status">
         {{ workspace.locationError.value }}
         <button type="button" class="map-ui-button" @click="setSortMode(2); workspace.requestGps()">Retry location</button>
         <button type="button" class="map-ui-button" @click="workspace.locationError.value = ''">Dismiss</button>
@@ -37,17 +39,18 @@
 <script setup>
 import { computed, inject, ref, watch, nextTick, onActivated } from 'vue';
 import BrowseList from '../components/BrowseList.vue';
+import BookmarkFeedback from '../components/BookmarkFeedback.vue';
 import { mapWorkspaceKey } from '../services/mapWorkspace';
 import { bookmarkNotice, bookmarkMessage, bookmarks, toggleBookmark } from '../services/bookmarks';
 import { isDark } from '../services/theme';
 import { getStoredBrowseListScroll, setStoredBrowseListScroll } from '../services/storage';
 
 const workspace = inject(mapWorkspaceKey);
-const { sortedListSuggestions, activeSort, setSortMode, isLocating } = workspace;
+const { sortedListIdeas, activeSort, setSortMode, isLocating } = workspace;
 const sortIndex = ref(activeSort.value - 1);
 const browseItems = computed(() => {
   const savedIds = new Set(bookmarks.value.map(entry => entry.suggestion.id));
-  return sortedListSuggestions.value.map(item => ({
+  return sortedListIdeas.value.map(item => ({
     id: item.id,
     summary: item.content?.summary || 'Public improvement',
     photo: workspace.getPrimaryPhoto(item),
@@ -77,7 +80,7 @@ async function restoreListScroll() {
 }
 
 watch(workspace.isList, value => { if (value) restoreListScroll(); });
-watch(() => sortedListSuggestions.value.length, restoreListScroll);
+watch(() => sortedListIdeas.value.length, restoreListScroll);
 watch(activeSort, value => { sortIndex.value = value - 1; });
 watch(workspace.locationError, value => { if (value) sortIndex.value = activeSort.value - 1; });
 onActivated(restoreListScroll);

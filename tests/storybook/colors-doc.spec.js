@@ -6,11 +6,11 @@ import { contrastRatio } from '../../src/design/colorMath.js';
 
 const rgb = hex => `rgb(${[1, 3, 5].map(start => parseInt(hex.slice(start, start + 2), 16)).join(', ')})`;
 
-test('Colors documents the shared app palette and generated values', async ({ page }) => {
-  await page.goto('?path=/docs/colors--docs');
+test('Design Tokens documents the shared app palette and generated values', async ({ page }) => {
+  await page.goto('?path=/docs/foundations-design-tokens--docs');
   const docs = page.frameLocator('#storybook-preview-iframe');
-  await expect(docs.getByRole('heading', { name: /Colors$/ })).toBeVisible();
-  await expect(docs.getByText('Draft shared color reference for the whole app.', { exact: false })).toBeVisible();
+  await expect(docs.getByRole('heading', { name: /Design Tokens$/ })).toBeVisible();
+  await expect(docs.getByText('Draft shared design token reference for the whole app.', { exact: false })).toBeVisible();
   await expect(docs.getByText('Primary is yellow; Secondary is navy.', { exact: false })).toBeVisible();
 
   for (const [theme, surface] of Object.entries({ light: surfaceColors.light.neutral.level2, dark: surfaceColors.dark.neutral.level2 })) {

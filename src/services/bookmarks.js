@@ -10,7 +10,8 @@ function read() {
     const value = raw ? JSON.parse(raw) : empty();
     if (value?.version !== 1 || !value.saved || typeof value.saved !== 'object' || Array.isArray(value.saved)
       || !Object.entries(value.saved).every(([id, entry]) => entry?.suggestion?.id === id
-        && typeof entry.suggestion.content?.summary === 'string' && Number.isFinite(Date.parse(entry.savedAt)))) throw Error();
+        && typeof entry.suggestion.content?.summary === 'string'
+        && typeof entry.savedAt === 'string' && Number.isFinite(Date.parse(entry.savedAt)))) throw Error();
     bookmarkNotice.value = '';
     return value;
   } catch {
@@ -44,8 +45,10 @@ function write(change, message) {
 }
 export function saveBookmark(item) {
   const id = String(item.id);
-  const photo = (item.content?.photos || item.photos || []).find(photo => /^https?:\/\//i.test(photo.url || ''));
-  const suggestion = { id, content: { summary: item.content?.summary || item.summary || 'Public improvement', photos: photo ? [{ url: photo.url }] : [] },
+  const photos = item.content?.photos || item.photos;
+  const photo = Array.isArray(photos) && photos.find(photo => typeof photo?.url === 'string' && /^https?:\/\//i.test(photo.url));
+  const summary = [item.content?.summary, item.summary].find(value => typeof value === 'string' && value.trim());
+  const suggestion = { id, content: { summary: summary || 'Public improvement', photos: photo ? [{ url: photo.url }] : [] },
     location: { address: item.location?.address || '', latitude: item.location?.latitude, longitude: item.location?.longitude },
     creationDate: item.creationDate || '', emoji: typeof item.emoji === 'string' ? item.emoji : '' };
   return write(data => { Object.defineProperty(data.saved, id, { value: { suggestion, savedAt: new Date(Object.values(data.saved).reduce((latest, entry) => Math.max(latest, Date.parse(entry.savedAt) + 1), Date.now())).toISOString() }, enumerable: true, configurable: true, writable: true }); }, 'Idea bookmarked.');

@@ -17,18 +17,16 @@ export default {
   // Copy only intentional public assets, never the app's CNAME or service worker.
   staticDirs: [
     { from: '../public/images', to: '/images' },
+    { from: '../public/icons', to: '/icons' },
     { from: fileURLToPath(new URL('../stories/assets', import.meta.url)), to: '/fixtures' },
   ],
   core: { disableTelemetry: true, disableWhatsNewNotifications: true },
   async viteFinal(config) {
     const { mergeConfig } = await import('vite');
-    // Storybook replaces server options from vite.config.js. Apply warmup and
-    // watcher settings afterward; output exclusions avoid Windows EBUSY crashes
+    // Storybook replaces server options from vite.config.js. Apply watcher
+    // settings afterward; output exclusions avoid Windows EBUSY crashes
     // when builds and test reports are rewritten beside the running server.
     return mergeConfig(config, { server: {
-      // Compile the shared framework stylesheet while the dev server starts,
-      // rather than making the first preview request pay for Tailwind generation.
-      warmup: { clientFiles: ['./src/tailwind.css'] },
       watch: {
         ignored: [/[/\\](?:storybook-static|dist|dist-ssr|test-results|playwright-report|blob-report)(?:[/\\]|$)/],
       },

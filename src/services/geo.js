@@ -10,13 +10,7 @@ import { point, distance } from '@turf/turf';
  * @returns {number}
  */
 export function calculateDistance(lat1, lon1, lat2, lon2, units = 'miles') {
-  if (
-    lat1 === undefined || lat1 === null ||
-    lon1 === undefined || lon1 === null ||
-    lat2 === undefined || lat2 === null ||
-    lon2 === undefined || lon2 === null ||
-    isNaN(lat1) || isNaN(lon1) || isNaN(lat2) || isNaN(lon2)
-  ) {
+  if (!isValidCoordinate(lat1, lon1) || !isValidCoordinate(lat2, lon2)) {
     return Infinity;
   }
 

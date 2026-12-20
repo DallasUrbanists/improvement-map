@@ -19,7 +19,7 @@ export async function inspectLayout(page) {
       if (r.left < -1 || r.right > width + 1) findings.push({ kind: 'clipped-control', target });
       if (r.top >= 0 && r.bottom <= height && r.left >= 0 && r.right <= width) {
         const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-        if (top && !el.contains(top) && !top.contains(el) && !el.closest('.map-tray-content, .photo-swipe-viewer')) findings.push({ kind: 'obstructed-control', target });
+        if (top && !el.contains(top) && !top.contains(el) && !el.closest('.tray__body, .photo-swipe-viewer')) findings.push({ kind: 'obstructed-control', target });
       }
     }
     return findings;

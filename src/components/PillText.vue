@@ -11,6 +11,7 @@
     :data-selectable="selectable"
     :data-selected="String(isSelected)"
     :aria-pressed="selectable ? isSelected : undefined"
+    :disabled="disabled"
     @click="handleClick"
   >{{ label }}</button>
   <span
@@ -23,8 +24,9 @@
     :data-size="size"
     :data-selected="String(isSelected)"
     :role="selectable ? 'button' : undefined"
-    :tabindex="selectable ? 0 : undefined"
+    :tabindex="selectable ? (disabled ? -1 : 0) : undefined"
     :aria-pressed="selectable ? isSelected : undefined"
+    :aria-disabled="selectable && disabled ? 'true' : undefined"
     @click="selectable && handleClick($event)"
     @keydown.enter.prevent="selectable && handleClick($event)"
     @keydown.space.prevent="selectable && handleClick($event)"
@@ -44,6 +46,8 @@ const props = defineProps({
   variant: { type: String, default: 'neutral', validator: value => ['neutral', 'primary', 'secondary'].includes(value) },
   label: { type: String, required: true },
   selectable: { type: Boolean, default: false },
+  /** Suppress activation of an actionable pill while an operation is pending. */
+  disabled: { type: Boolean, default: false },
   /** Optional controlled selection state for exclusive groups. */
   selected: { type: Boolean, default: undefined },
 });
@@ -69,6 +73,7 @@ const colors = computed(() => {
 });
 
 function handleClick(event) {
+  if (props.disabled) return;
   if (props.selectable) {
     const nextSelected = !isSelected.value;
     if (props.selected === undefined) internalSelected.value = nextSelected;
@@ -107,6 +112,7 @@ function handleClick(event) {
   color: var(--pill-text-selectable-foreground);
 }
 .pill-text--button { touch-action: manipulation; }
+.pill-text--button:disabled { cursor: not-allowed; opacity: .6; }
 .pill-text--small { font-size: 0.75em; }
 .pill-text--regular { font-size: 1em; }
 .pill-text--large { font-size: 1.5em; }

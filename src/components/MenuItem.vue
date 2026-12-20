@@ -12,10 +12,11 @@
       </span>
     </a>
     <input v-if="symbolType === 'checkbox'" class="menu-item__checkbox" type="checkbox" :aria-label="label" @click.stop />
-    <SquareIconButton
+    <ActionButton
       v-for="(button, index) in buttons"
       :key="index"
       class="menu-item__action"
+      presentation="square-icon"
       layout="tight"
       :icon="button.icon"
       :label="button.label"
@@ -29,7 +30,7 @@
 
 <script setup>
 import { computed } from 'vue';
-import SquareIconButton from './SquareIconButton.vue';
+import ActionButton from './ActionButton.vue';
 import { buttonColors } from '../design/buttonColors.js';
 
 /** Link row with Row Item content and independent trailing icon actions. */

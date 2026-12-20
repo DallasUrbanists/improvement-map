@@ -1,0 +1,3688 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "source": "src/App.vue",
+      "kind": "app-shell",
+      "coverage": "screen",
+      "storyFile": "src/views/BrowseView.stories.js",
+      "storyIds": [
+        "screens-browse--default",
+        "screens-browse--map-mode",
+        "screens-browse--empty",
+        "screens-browse--loading",
+        "screens-browse--service-error"
+      ],
+      "states": [
+        {
+          "name": "Default",
+          "storyIds": [
+            "screens-browse--default"
+          ],
+          "behaviorAssertions": [
+            "screens-browse--default: play assertions in src/views/BrowseView.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Map mode",
+          "storyIds": [
+            "screens-browse--map-mode"
+          ],
+          "behaviorAssertions": [
+            "screens-browse--map-mode: play assertions in src/views/BrowseView.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Empty",
+          "storyIds": [
+            "screens-browse--empty"
+          ],
+          "behaviorAssertions": [
+            "screens-browse--empty: play assertions in src/views/BrowseView.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Loading",
+          "storyIds": [
+            "screens-browse--loading"
+          ],
+          "behaviorAssertions": [
+            "screens-browse--loading: play assertions in src/views/BrowseView.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Service Error",
+          "storyIds": [
+            "screens-browse--service-error"
+          ],
+          "behaviorAssertions": [
+            "screens-browse--service-error: play assertions in src/views/BrowseView.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Production App shell exercised by the Browse screen harness."
+    },
+    {
+      "source": "src/components/Accordion.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/Accordion.stories.js",
+      "storyIds": [
+        "components-containers-accordion--with-simple-header",
+        "components-containers-accordion--text-button-in-header",
+        "components-containers-accordion--with-slotted-content",
+        "components-containers-accordion--locked",
+        "components-containers-accordion--locked-with-button"
+      ],
+      "states": [
+        {
+          "name": "With simple header",
+          "storyIds": [
+            "components-containers-accordion--with-simple-header"
+          ],
+          "behaviorAssertions": [
+            "components-containers-accordion--with-simple-header: play assertions in src/components/Accordion.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Text button in header",
+          "storyIds": [
+            "components-containers-accordion--text-button-in-header"
+          ],
+          "behaviorAssertions": [
+            "components-containers-accordion--text-button-in-header: play assertions in src/components/Accordion.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "With slotted content",
+          "storyIds": [
+            "components-containers-accordion--with-slotted-content"
+          ],
+          "behaviorAssertions": [
+            "components-containers-accordion--with-slotted-content: play assertions in src/components/Accordion.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Locked",
+          "storyIds": [
+            "components-containers-accordion--locked"
+          ],
+          "behaviorAssertions": [
+            "components-containers-accordion--locked: play assertions in src/components/Accordion.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Locked with button",
+          "storyIds": [
+            "components-containers-accordion--locked-with-button"
+          ],
+          "behaviorAssertions": [
+            "components-containers-accordion--locked-with-button: play assertions in src/components/Accordion.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/ActionButton.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/ActionButton.stories.js",
+      "storyIds": [
+        "components-actions-actionbutton--playground",
+        "components-actions-actionbutton--text",
+        "components-actions-actionbutton--square-icon",
+        "components-actions-actionbutton--circle-label",
+        "components-actions-actionbutton--menu-row",
+        "components-actions-actionbutton--disabled",
+        "components-actions-actionbutton--active",
+        "components-actions-actionbutton--keyboard-interaction"
+      ],
+      "states": [
+        {
+          "name": "Playground",
+          "storyIds": [
+            "components-actions-actionbutton--playground"
+          ],
+          "behaviorAssertions": [
+            "components-actions-actionbutton--playground: play assertions in src/components/ActionButton.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Text",
+          "storyIds": [
+            "components-actions-actionbutton--text"
+          ],
+          "behaviorAssertions": [
+            "components-actions-actionbutton--text: play assertions in src/components/ActionButton.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Square icon",
+          "storyIds": [
+            "components-actions-actionbutton--square-icon"
+          ],
+          "behaviorAssertions": [
+            "components-actions-actionbutton--square-icon: play assertions in src/components/ActionButton.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Circle label",
+          "storyIds": [
+            "components-actions-actionbutton--circle-label"
+          ],
+          "behaviorAssertions": [
+            "components-actions-actionbutton--circle-label: play assertions in src/components/ActionButton.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Menu row",
+          "storyIds": [
+            "components-actions-actionbutton--menu-row"
+          ],
+          "behaviorAssertions": [
+            "components-actions-actionbutton--menu-row: play assertions in src/components/ActionButton.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Disabled",
+          "storyIds": [
+            "components-actions-actionbutton--disabled"
+          ],
+          "behaviorAssertions": [
+            "components-actions-actionbutton--disabled: play assertions in src/components/ActionButton.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Active",
+          "storyIds": [
+            "components-actions-actionbutton--active"
+          ],
+          "behaviorAssertions": [
+            "components-actions-actionbutton--active: play assertions in src/components/ActionButton.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Keyboard interaction",
+          "storyIds": [
+            "components-actions-actionbutton--keyboard-interaction"
+          ],
+          "behaviorAssertions": [
+            "components-actions-actionbutton--keyboard-interaction: play assertions in src/components/ActionButton.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/ActionCard.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/ActionCard.stories.js",
+      "storyIds": [
+        "components-recommendations-actioncard--available",
+        "components-recommendations-actioncard--expired",
+        "components-recommendations-actioncard--compact-saved",
+        "components-recommendations-actioncard--details-and-actions"
+      ],
+      "states": [
+        {
+          "name": "Available",
+          "storyIds": [
+            "components-recommendations-actioncard--available"
+          ],
+          "behaviorAssertions": [
+            "components-recommendations-actioncard--available: play assertions in src/components/ActionCard.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Expired",
+          "storyIds": [
+            "components-recommendations-actioncard--expired"
+          ],
+          "behaviorAssertions": [
+            "components-recommendations-actioncard--expired: play assertions in src/components/ActionCard.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Compact Saved",
+          "storyIds": [
+            "components-recommendations-actioncard--compact-saved"
+          ],
+          "behaviorAssertions": [
+            "components-recommendations-actioncard--compact-saved: play assertions in src/components/ActionCard.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Details and parent actions",
+          "storyIds": [
+            "components-recommendations-actioncard--details-and-actions"
+          ],
+          "behaviorAssertions": [
+            "components-recommendations-actioncard--details-and-actions: play assertions in src/components/ActionCard.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/ActionRow.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/ActionRow.stories.js",
+      "storyIds": [
+        "components-recommendations-actionrow--playground",
+        "components-recommendations-actionrow--long-summary",
+        "components-recommendations-actionrow--saved",
+        "components-recommendations-actionrow--hidden",
+        "components-recommendations-actionrow--interaction",
+        "components-recommendations-actionrow--hidden-interaction"
+      ],
+      "states": [
+        {
+          "name": "Playground",
+          "storyIds": [
+            "components-recommendations-actionrow--playground"
+          ],
+          "behaviorAssertions": [
+            "components-recommendations-actionrow--playground: play assertions in src/components/ActionRow.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Long Summary",
+          "storyIds": [
+            "components-recommendations-actionrow--long-summary"
+          ],
+          "behaviorAssertions": [
+            "components-recommendations-actionrow--long-summary: play assertions in src/components/ActionRow.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Saved",
+          "storyIds": [
+            "components-recommendations-actionrow--saved"
+          ],
+          "behaviorAssertions": [
+            "components-recommendations-actionrow--saved: play assertions in src/components/ActionRow.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Hidden",
+          "storyIds": [
+            "components-recommendations-actionrow--hidden"
+          ],
+          "behaviorAssertions": [
+            "components-recommendations-actionrow--hidden: play assertions in src/components/ActionRow.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Interaction",
+          "storyIds": [
+            "components-recommendations-actionrow--interaction"
+          ],
+          "behaviorAssertions": [
+            "components-recommendations-actionrow--interaction: play assertions in src/components/ActionRow.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Hidden Interaction",
+          "storyIds": [
+            "components-recommendations-actionrow--hidden-interaction"
+          ],
+          "behaviorAssertions": [
+            "components-recommendations-actionrow--hidden-interaction: play assertions in src/components/ActionRow.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained staging component with an adjacent direct story."
+    },
+    {
+      "source": "src/components/AddressBar.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/AddressBar.stories.js",
+      "storyIds": [
+        "components-forms-addressbar--browsing",
+        "components-forms-addressbar--searching",
+        "components-forms-addressbar--searching-empty",
+        "components-forms-addressbar--viewing"
+      ],
+      "states": [
+        {
+          "name": "Browsing",
+          "storyIds": [
+            "components-forms-addressbar--browsing"
+          ],
+          "behaviorAssertions": [
+            "components-forms-addressbar--browsing: play assertions in src/components/AddressBar.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Searching",
+          "storyIds": [
+            "components-forms-addressbar--searching"
+          ],
+          "behaviorAssertions": [
+            "components-forms-addressbar--searching: play assertions in src/components/AddressBar.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Searching (Empty Query)",
+          "storyIds": [
+            "components-forms-addressbar--searching-empty"
+          ],
+          "behaviorAssertions": [
+            "components-forms-addressbar--searching-empty: play assertions in src/components/AddressBar.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Viewing",
+          "storyIds": [
+            "components-forms-addressbar--viewing"
+          ],
+          "behaviorAssertions": [
+            "components-forms-addressbar--viewing: play assertions in src/components/AddressBar.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/AlbumPaginator.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/AlbumPaginator.stories.js",
+      "storyIds": [
+        "components-navigation-albumpaginator--middle",
+        "components-navigation-albumpaginator--empty",
+        "components-navigation-albumpaginator--interaction"
+      ],
+      "states": [
+        {
+          "name": "Middle item",
+          "storyIds": [
+            "components-navigation-albumpaginator--middle"
+          ],
+          "behaviorAssertions": [
+            "components-navigation-albumpaginator--middle: play assertions in src/components/AlbumPaginator.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Empty album",
+          "storyIds": [
+            "components-navigation-albumpaginator--empty"
+          ],
+          "behaviorAssertions": [
+            "components-navigation-albumpaginator--empty: play assertions in src/components/AlbumPaginator.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Navigation events",
+          "storyIds": [
+            "components-navigation-albumpaginator--interaction"
+          ],
+          "behaviorAssertions": [
+            "components-navigation-albumpaginator--interaction: play assertions in src/components/AlbumPaginator.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/AnchoredPopover.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/AnchoredPopover.stories.js",
+      "storyIds": [
+        "components-overlays-anchoredpopover--map-menu",
+        "components-overlays-anchoredpopover--inline-actions",
+        "components-overlays-anchoredpopover--keyboard-dismissal"
+      ],
+      "states": [
+        {
+          "name": "Map Menu",
+          "storyIds": [
+            "components-overlays-anchoredpopover--map-menu"
+          ],
+          "behaviorAssertions": [
+            "components-overlays-anchoredpopover--map-menu: play assertions in src/components/AnchoredPopover.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Inline Actions",
+          "storyIds": [
+            "components-overlays-anchoredpopover--inline-actions"
+          ],
+          "behaviorAssertions": [
+            "components-overlays-anchoredpopover--inline-actions: play assertions in src/components/AnchoredPopover.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Escape dismissal and focus restoration",
+          "storyIds": [
+            "components-overlays-anchoredpopover--keyboard-dismissal"
+          ],
+          "behaviorAssertions": [
+            "components-overlays-anchoredpopover--keyboard-dismissal: play assertions in src/components/AnchoredPopover.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/AnnouncementDialog.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/AnnouncementDialog.stories.js",
+      "storyIds": [
+        "components-overlays-announcementdialog--welcome",
+        "components-overlays-announcementdialog--preference-and-dismissal"
+      ],
+      "states": [
+        {
+          "name": "Welcome",
+          "storyIds": [
+            "components-overlays-announcementdialog--welcome"
+          ],
+          "behaviorAssertions": [
+            "components-overlays-announcementdialog--welcome: play assertions in src/components/AnnouncementDialog.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Remember welcome preference",
+          "storyIds": [
+            "components-overlays-announcementdialog--preference-and-dismissal"
+          ],
+          "behaviorAssertions": [
+            "components-overlays-announcementdialog--preference-and-dismissal: play assertions in src/components/AnnouncementDialog.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/AppMenu.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/AppMenu.stories.js",
+      "storyIds": [
+        "components-navigation-appmenu--default",
+        "components-navigation-appmenu--interaction"
+      ],
+      "states": [
+        {
+          "name": "Default",
+          "storyIds": [
+            "components-navigation-appmenu--default"
+          ],
+          "behaviorAssertions": [
+            "components-navigation-appmenu--default: play assertions in src/components/AppMenu.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Interaction",
+          "storyIds": [
+            "components-navigation-appmenu--interaction"
+          ],
+          "behaviorAssertions": [
+            "components-navigation-appmenu--interaction: play assertions in src/components/AppMenu.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained staging component with an adjacent direct story."
+    },
+    {
+      "source": "src/components/BookmarkButton.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/BookmarkButton.stories.js",
+      "storyIds": [
+        "components-actions-bookmarkbutton--unsaved",
+        "components-actions-bookmarkbutton--interaction"
+      ],
+      "states": [
+        {
+          "name": "Unsaved",
+          "storyIds": [
+            "components-actions-bookmarkbutton--unsaved"
+          ],
+          "behaviorAssertions": [
+            "components-actions-bookmarkbutton--unsaved: play assertions in src/components/BookmarkButton.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Bookmark and remove",
+          "storyIds": [
+            "components-actions-bookmarkbutton--interaction"
+          ],
+          "behaviorAssertions": [
+            "components-actions-bookmarkbutton--interaction: play assertions in src/components/BookmarkButton.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/BookmarkFeedback.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/BookmarkFeedback.stories.js",
+      "storyIds": [
+        "components-feedback-bookmarkfeedback--playground",
+        "components-feedback-bookmarkfeedback--visible-notice",
+        "components-feedback-bookmarkfeedback--announcement-only"
+      ],
+      "states": [
+        {
+          "name": "Playground",
+          "storyIds": [
+            "components-feedback-bookmarkfeedback--playground"
+          ],
+          "behaviorAssertions": [
+            "components-feedback-bookmarkfeedback--playground: play assertions in src/components/BookmarkFeedback.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Visible Notice",
+          "storyIds": [
+            "components-feedback-bookmarkfeedback--visible-notice"
+          ],
+          "behaviorAssertions": [
+            "components-feedback-bookmarkfeedback--visible-notice: play assertions in src/components/BookmarkFeedback.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Announcement Only",
+          "storyIds": [
+            "components-feedback-bookmarkfeedback--announcement-only"
+          ],
+          "behaviorAssertions": [
+            "components-feedback-bookmarkfeedback--announcement-only: play assertions in src/components/BookmarkFeedback.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/BookmarkToggle.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/BookmarkToggle.stories.js",
+      "storyIds": [
+        "components-actions-bookmarktoggle--unsaved",
+        "components-actions-bookmarktoggle--saved",
+        "components-actions-bookmarktoggle--disabled"
+      ],
+      "states": [
+        {
+          "name": "Unsaved",
+          "storyIds": [
+            "components-actions-bookmarktoggle--unsaved"
+          ],
+          "behaviorAssertions": [
+            "components-actions-bookmarktoggle--unsaved: play assertions in src/components/BookmarkToggle.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Saved",
+          "storyIds": [
+            "components-actions-bookmarktoggle--saved"
+          ],
+          "behaviorAssertions": [
+            "components-actions-bookmarktoggle--saved: play assertions in src/components/BookmarkToggle.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Disabled",
+          "storyIds": [
+            "components-actions-bookmarktoggle--disabled"
+          ],
+          "behaviorAssertions": [
+            "components-actions-bookmarktoggle--disabled: play assertions in src/components/BookmarkToggle.stories.js"
+          ],
+          "visualReviewRequired": true
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/BrowseList.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/BrowseList.stories.js",
+      "storyIds": [
+        "components-rows-browselist--default",
+        "components-rows-browselist--empty",
+        "components-rows-browselist--empty-suppressed"
+      ],
+      "states": [
+        {
+          "name": "Default",
+          "storyIds": [
+            "components-rows-browselist--default"
+          ],
+          "behaviorAssertions": [
+            "components-rows-browselist--default: play assertions in src/components/BrowseList.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Empty",
+          "storyIds": [
+            "components-rows-browselist--empty"
+          ],
+          "behaviorAssertions": [
+            "components-rows-browselist--empty: play assertions in src/components/BrowseList.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Empty state suppressed",
+          "storyIds": [
+            "components-rows-browselist--empty-suppressed"
+          ],
+          "behaviorAssertions": [
+            "components-rows-browselist--empty-suppressed: play assertions in src/components/BrowseList.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/ContainedSection.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/ContainedSection.stories.js",
+      "storyIds": [
+        "components-containers-containedsection--with-padding",
+        "components-containers-containedsection--without-padding"
+      ],
+      "states": [
+        {
+          "name": "With padding",
+          "storyIds": [
+            "components-containers-containedsection--with-padding"
+          ],
+          "behaviorAssertions": [
+            "components-containers-containedsection--with-padding: play assertions in src/components/ContainedSection.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Without padding",
+          "storyIds": [
+            "components-containers-containedsection--without-padding"
+          ],
+          "behaviorAssertions": [
+            "components-containers-containedsection--without-padding: play assertions in src/components/ContainedSection.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/ContentRow.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/ContentRow.stories.js",
+      "storyIds": [
+        "components-rows-contentrow--playground",
+        "components-rows-contentrow--header",
+        "components-rows-contentrow--emoji-symbol",
+        "components-rows-contentrow--icon-symbol",
+        "components-rows-contentrow--checkbox-symbol",
+        "components-rows-contentrow--checkbox-interaction",
+        "components-rows-contentrow--single-row-action",
+        "components-rows-contentrow--single-row-action-interaction",
+        "components-rows-contentrow--multiple-actions",
+        "components-rows-contentrow--multiple-actions-interaction",
+        "components-rows-contentrow--long-content"
+      ],
+      "states": [
+        {
+          "name": "Playground",
+          "storyIds": [
+            "components-rows-contentrow--playground"
+          ],
+          "behaviorAssertions": [
+            "components-rows-contentrow--playground: play assertions in src/components/ContentRow.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Header",
+          "storyIds": [
+            "components-rows-contentrow--header"
+          ],
+          "behaviorAssertions": [
+            "components-rows-contentrow--header: play assertions in src/components/ContentRow.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Emoji Symbol",
+          "storyIds": [
+            "components-rows-contentrow--emoji-symbol"
+          ],
+          "behaviorAssertions": [
+            "components-rows-contentrow--emoji-symbol: play assertions in src/components/ContentRow.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Icon Symbol",
+          "storyIds": [
+            "components-rows-contentrow--icon-symbol"
+          ],
+          "behaviorAssertions": [
+            "components-rows-contentrow--icon-symbol: play assertions in src/components/ContentRow.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Checkbox Symbol",
+          "storyIds": [
+            "components-rows-contentrow--checkbox-symbol"
+          ],
+          "behaviorAssertions": [
+            "components-rows-contentrow--checkbox-symbol: play assertions in src/components/ContentRow.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Checkbox Interaction",
+          "storyIds": [
+            "components-rows-contentrow--checkbox-interaction"
+          ],
+          "behaviorAssertions": [
+            "components-rows-contentrow--checkbox-interaction: play assertions in src/components/ContentRow.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Single Row Action",
+          "storyIds": [
+            "components-rows-contentrow--single-row-action"
+          ],
+          "behaviorAssertions": [
+            "components-rows-contentrow--single-row-action: play assertions in src/components/ContentRow.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Single Row Action Interaction",
+          "storyIds": [
+            "components-rows-contentrow--single-row-action-interaction"
+          ],
+          "behaviorAssertions": [
+            "components-rows-contentrow--single-row-action-interaction: play assertions in src/components/ContentRow.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Multiple Actions",
+          "storyIds": [
+            "components-rows-contentrow--multiple-actions"
+          ],
+          "behaviorAssertions": [
+            "components-rows-contentrow--multiple-actions: play assertions in src/components/ContentRow.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Multiple Actions Interaction",
+          "storyIds": [
+            "components-rows-contentrow--multiple-actions-interaction"
+          ],
+          "behaviorAssertions": [
+            "components-rows-contentrow--multiple-actions-interaction: play assertions in src/components/ContentRow.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Long Content",
+          "storyIds": [
+            "components-rows-contentrow--long-content"
+          ],
+          "behaviorAssertions": [
+            "components-rows-contentrow--long-content: play assertions in src/components/ContentRow.stories.js"
+          ],
+          "visualReviewRequired": true
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/DetailSheet.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/DetailSheet.stories.js",
+      "storyIds": [
+        "components-overlays-detailsheet--open",
+        "components-overlays-detailsheet--keyboard-dismissal"
+      ],
+      "states": [
+        {
+          "name": "Open",
+          "storyIds": [
+            "components-overlays-detailsheet--open"
+          ],
+          "behaviorAssertions": [
+            "components-overlays-detailsheet--open: play assertions in src/components/DetailSheet.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Escape dismissal and focus restoration",
+          "storyIds": [
+            "components-overlays-detailsheet--keyboard-dismissal"
+          ],
+          "behaviorAssertions": [
+            "components-overlays-detailsheet--keyboard-dismissal: play assertions in src/components/DetailSheet.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/Drawer.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/Drawer.stories.js",
+      "storyIds": [
+        "components-overlays-drawer--slide-from-left",
+        "components-overlays-drawer--slide-from-right",
+        "components-overlays-drawer--menu-drawer"
+      ],
+      "states": [
+        {
+          "name": "Slide from left",
+          "storyIds": [
+            "components-overlays-drawer--slide-from-left"
+          ],
+          "behaviorAssertions": [
+            "components-overlays-drawer--slide-from-left: play assertions in src/components/Drawer.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Slide from right",
+          "storyIds": [
+            "components-overlays-drawer--slide-from-right"
+          ],
+          "behaviorAssertions": [
+            "components-overlays-drawer--slide-from-right: play assertions in src/components/Drawer.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Menu drawer",
+          "storyIds": [
+            "components-overlays-drawer--menu-drawer"
+          ],
+          "behaviorAssertions": [
+            "components-overlays-drawer--menu-drawer: play assertions in src/components/Drawer.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/FloatingModal.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/FloatingModal.stories.js",
+      "storyIds": [
+        "components-overlays-floatingmodal--tall-center-non-blocking",
+        "components-overlays-floatingmodal--full-blocking-footer",
+        "components-overlays-floatingmodal--full-blocking-header-footer"
+      ],
+      "states": [
+        {
+          "name": "Tall, center, non-blocking",
+          "storyIds": [
+            "components-overlays-floatingmodal--tall-center-non-blocking"
+          ],
+          "behaviorAssertions": [
+            "components-overlays-floatingmodal--tall-center-non-blocking: play assertions in src/components/FloatingModal.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Full, blocking, footer buttons",
+          "storyIds": [
+            "components-overlays-floatingmodal--full-blocking-footer"
+          ],
+          "behaviorAssertions": [
+            "components-overlays-floatingmodal--full-blocking-footer: play assertions in src/components/FloatingModal.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Full, blocking, header and footer buttons",
+          "storyIds": [
+            "components-overlays-floatingmodal--full-blocking-header-footer"
+          ],
+          "behaviorAssertions": [
+            "components-overlays-floatingmodal--full-blocking-header-footer: play assertions in src/components/FloatingModal.stories.js"
+          ],
+          "visualReviewRequired": true
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/GoogleMap.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/GoogleMap.stories.js",
+      "storyIds": [
+        "components-maps-googlemap--dark-roads",
+        "components-maps-googlemap--light-roads",
+        "components-maps-googlemap--satellite-full-viewport"
+      ],
+      "states": [
+        {
+          "name": "Roads",
+          "storyIds": [
+            "components-maps-googlemap--dark-roads"
+          ],
+          "behaviorAssertions": [
+            "components-maps-googlemap--dark-roads: play assertions in src/components/GoogleMap.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Roads without rail overlay",
+          "storyIds": [
+            "components-maps-googlemap--light-roads"
+          ],
+          "behaviorAssertions": [
+            "components-maps-googlemap--light-roads: play assertions in src/components/GoogleMap.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Satellite, full viewport",
+          "storyIds": [
+            "components-maps-googlemap--satellite-full-viewport"
+          ],
+          "behaviorAssertions": [
+            "components-maps-googlemap--satellite-full-viewport: play assertions in src/components/GoogleMap.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/IdeaRow.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/IdeaRow.stories.js",
+      "storyIds": [
+        "components-rows-idearow--playground",
+        "components-rows-idearow--bookmark-interaction"
+      ],
+      "states": [
+        {
+          "name": "Playground",
+          "storyIds": [
+            "components-rows-idearow--playground"
+          ],
+          "behaviorAssertions": [
+            "components-rows-idearow--playground: play assertions in src/components/IdeaRow.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Bookmark interaction",
+          "storyIds": [
+            "components-rows-idearow--bookmark-interaction"
+          ],
+          "behaviorAssertions": [
+            "components-rows-idearow--bookmark-interaction: play assertions in src/components/IdeaRow.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/IdeaSummaryRow.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/IdeaSummaryRow.stories.js",
+      "storyIds": [
+        "components-rows-ideasummaryrow--playground",
+        "components-rows-ideasummaryrow--long-content",
+        "components-rows-ideasummaryrow--no-photo",
+        "components-rows-ideasummaryrow--broken-photo",
+        "components-rows-ideasummaryrow--missing-address",
+        "components-rows-ideasummaryrow--bookmark-interaction"
+      ],
+      "states": [
+        {
+          "name": "Playground",
+          "storyIds": [
+            "components-rows-ideasummaryrow--playground"
+          ],
+          "behaviorAssertions": [
+            "components-rows-ideasummaryrow--playground: play assertions in src/components/IdeaSummaryRow.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Long Content",
+          "storyIds": [
+            "components-rows-ideasummaryrow--long-content"
+          ],
+          "behaviorAssertions": [
+            "components-rows-ideasummaryrow--long-content: play assertions in src/components/IdeaSummaryRow.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "No Photo",
+          "storyIds": [
+            "components-rows-ideasummaryrow--no-photo"
+          ],
+          "behaviorAssertions": [
+            "components-rows-ideasummaryrow--no-photo: play assertions in src/components/IdeaSummaryRow.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Broken Photo",
+          "storyIds": [
+            "components-rows-ideasummaryrow--broken-photo"
+          ],
+          "behaviorAssertions": [
+            "components-rows-ideasummaryrow--broken-photo: play assertions in src/components/IdeaSummaryRow.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Missing Address",
+          "storyIds": [
+            "components-rows-ideasummaryrow--missing-address"
+          ],
+          "behaviorAssertions": [
+            "components-rows-ideasummaryrow--missing-address: play assertions in src/components/IdeaSummaryRow.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Bookmark interaction",
+          "storyIds": [
+            "components-rows-ideasummaryrow--bookmark-interaction"
+          ],
+          "behaviorAssertions": [
+            "components-rows-ideasummaryrow--bookmark-interaction: play assertions in src/components/IdeaSummaryRow.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/LoadingIndicator.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/LoadingIndicator.stories.js",
+      "storyIds": [
+        "components-feedback-loadingindicator--playground",
+        "components-feedback-loadingindicator--inline",
+        "components-feedback-loadingindicator--accessible-status"
+      ],
+      "states": [
+        {
+          "name": "Playground",
+          "storyIds": [
+            "components-feedback-loadingindicator--playground"
+          ],
+          "behaviorAssertions": [
+            "components-feedback-loadingindicator--playground: play assertions in src/components/LoadingIndicator.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Inline",
+          "storyIds": [
+            "components-feedback-loadingindicator--inline"
+          ],
+          "behaviorAssertions": [
+            "components-feedback-loadingindicator--inline: play assertions in src/components/LoadingIndicator.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Accessible Status",
+          "storyIds": [
+            "components-feedback-loadingindicator--accessible-status"
+          ],
+          "behaviorAssertions": [
+            "components-feedback-loadingindicator--accessible-status: play assertions in src/components/LoadingIndicator.stories.js"
+          ],
+          "visualReviewRequired": true
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/MapControlButton.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/MapControlButton.stories.js",
+      "storyIds": [
+        "components-controls-mapcontrolbutton--playground",
+        "components-controls-mapcontrolbutton--toggle",
+        "components-controls-mapcontrolbutton--disabled",
+        "components-controls-mapcontrolbutton--keyboard-interaction"
+      ],
+      "states": [
+        {
+          "name": "Playground",
+          "storyIds": [
+            "components-controls-mapcontrolbutton--playground"
+          ],
+          "behaviorAssertions": [
+            "components-controls-mapcontrolbutton--playground: play assertions in src/components/MapControlButton.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Toggle",
+          "storyIds": [
+            "components-controls-mapcontrolbutton--toggle"
+          ],
+          "behaviorAssertions": [
+            "components-controls-mapcontrolbutton--toggle: play assertions in src/components/MapControlButton.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Disabled",
+          "storyIds": [
+            "components-controls-mapcontrolbutton--disabled"
+          ],
+          "behaviorAssertions": [
+            "components-controls-mapcontrolbutton--disabled: play assertions in src/components/MapControlButton.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Keyboard Interaction",
+          "storyIds": [
+            "components-controls-mapcontrolbutton--keyboard-interaction"
+          ],
+          "behaviorAssertions": [
+            "components-controls-mapcontrolbutton--keyboard-interaction: play assertions in src/components/MapControlButton.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/MapToolbar.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/MapToolbar.stories.js",
+      "storyIds": [
+        "components-navigation-maptoolbar--map-actions",
+        "components-navigation-maptoolbar--list-action",
+        "components-navigation-maptoolbar--menu-keyboard-dismissal"
+      ],
+      "states": [
+        {
+          "name": "Map Actions",
+          "storyIds": [
+            "components-navigation-maptoolbar--map-actions"
+          ],
+          "behaviorAssertions": [
+            "components-navigation-maptoolbar--map-actions: play assertions in src/components/MapToolbar.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Open idea list",
+          "storyIds": [
+            "components-navigation-maptoolbar--list-action"
+          ],
+          "behaviorAssertions": [
+            "components-navigation-maptoolbar--list-action: play assertions in src/components/MapToolbar.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Open and close app menu",
+          "storyIds": [
+            "components-navigation-maptoolbar--menu-keyboard-dismissal"
+          ],
+          "behaviorAssertions": [
+            "components-navigation-maptoolbar--menu-keyboard-dismissal: play assertions in src/components/MapToolbar.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/MapTray.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/MapTray.stories.js",
+      "storyIds": [
+        "components-containers-maptray--open",
+        "components-containers-maptray--closed",
+        "components-containers-maptray--disabled",
+        "components-containers-maptray--keyboard-interaction"
+      ],
+      "states": [
+        {
+          "name": "Open",
+          "storyIds": [
+            "components-containers-maptray--open"
+          ],
+          "behaviorAssertions": [
+            "components-containers-maptray--open: play assertions in src/components/MapTray.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Closed",
+          "storyIds": [
+            "components-containers-maptray--closed"
+          ],
+          "behaviorAssertions": [
+            "components-containers-maptray--closed: play assertions in src/components/MapTray.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Disabled",
+          "storyIds": [
+            "components-containers-maptray--disabled"
+          ],
+          "behaviorAssertions": [
+            "components-containers-maptray--disabled: play assertions in src/components/MapTray.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Keyboard close",
+          "storyIds": [
+            "components-containers-maptray--keyboard-interaction"
+          ],
+          "behaviorAssertions": [
+            "components-containers-maptray--keyboard-interaction: play assertions in src/components/MapTray.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/MapWorkspace.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/MapWorkspace.stories.js",
+      "storyIds": [
+        "components-maps-mapworkspace--browse-list",
+        "components-maps-mapworkspace--empty-browse"
+      ],
+      "states": [
+        {
+          "name": "Browse List",
+          "storyIds": [
+            "components-maps-mapworkspace--browse-list"
+          ],
+          "behaviorAssertions": [
+            "components-maps-mapworkspace--browse-list: play assertions in src/components/MapWorkspace.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Empty Browse",
+          "storyIds": [
+            "components-maps-mapworkspace--empty-browse"
+          ],
+          "behaviorAssertions": [
+            "components-maps-mapworkspace--empty-browse: play assertions in src/components/MapWorkspace.stories.js"
+          ],
+          "visualReviewRequired": true
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/MenuItem.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/MenuItem.stories.js",
+      "storyIds": [
+        "components-rows-menuitem--playground",
+        "components-rows-menuitem--with-1-button",
+        "components-rows-menuitem--with-2-buttons",
+        "components-rows-menuitem--with-subtitle",
+        "components-rows-menuitem--icon-with-buttons",
+        "components-rows-menuitem--emoji-with-subtitle",
+        "components-rows-menuitem--checkbox-with-buttons",
+        "components-rows-menuitem--long-label",
+        "components-rows-menuitem--interaction"
+      ],
+      "states": [
+        {
+          "name": "Playground",
+          "storyIds": [
+            "components-rows-menuitem--playground"
+          ],
+          "behaviorAssertions": [
+            "components-rows-menuitem--playground: play assertions in src/components/MenuItem.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "With 1 Button",
+          "storyIds": [
+            "components-rows-menuitem--with-1-button"
+          ],
+          "behaviorAssertions": [
+            "components-rows-menuitem--with-1-button: play assertions in src/components/MenuItem.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "With 2 Buttons",
+          "storyIds": [
+            "components-rows-menuitem--with-2-buttons"
+          ],
+          "behaviorAssertions": [
+            "components-rows-menuitem--with-2-buttons: play assertions in src/components/MenuItem.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "With Subtitle",
+          "storyIds": [
+            "components-rows-menuitem--with-subtitle"
+          ],
+          "behaviorAssertions": [
+            "components-rows-menuitem--with-subtitle: play assertions in src/components/MenuItem.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Icon With Buttons",
+          "storyIds": [
+            "components-rows-menuitem--icon-with-buttons"
+          ],
+          "behaviorAssertions": [
+            "components-rows-menuitem--icon-with-buttons: play assertions in src/components/MenuItem.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Emoji With Subtitle",
+          "storyIds": [
+            "components-rows-menuitem--emoji-with-subtitle"
+          ],
+          "behaviorAssertions": [
+            "components-rows-menuitem--emoji-with-subtitle: play assertions in src/components/MenuItem.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Checkbox With Buttons",
+          "storyIds": [
+            "components-rows-menuitem--checkbox-with-buttons"
+          ],
+          "behaviorAssertions": [
+            "components-rows-menuitem--checkbox-with-buttons: play assertions in src/components/MenuItem.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Long Label",
+          "storyIds": [
+            "components-rows-menuitem--long-label"
+          ],
+          "behaviorAssertions": [
+            "components-rows-menuitem--long-label: play assertions in src/components/MenuItem.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Interaction",
+          "storyIds": [
+            "components-rows-menuitem--interaction"
+          ],
+          "behaviorAssertions": [
+            "components-rows-menuitem--interaction: play assertions in src/components/MenuItem.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained staging component with an adjacent direct story."
+    },
+    {
+      "source": "src/components/NewIdeaAction.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/NewIdeaAction.stories.js",
+      "storyIds": [
+        "components-actions-newideaaction--playground",
+        "components-actions-newideaaction--pin-selection",
+        "components-actions-newideaaction--pin-pending",
+        "components-actions-newideaaction--close",
+        "components-actions-newideaaction--interaction"
+      ],
+      "states": [
+        {
+          "name": "Playground",
+          "storyIds": [
+            "components-actions-newideaaction--playground"
+          ],
+          "behaviorAssertions": [
+            "components-actions-newideaaction--playground: play assertions in src/components/NewIdeaAction.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Pin selection",
+          "storyIds": [
+            "components-actions-newideaaction--pin-selection"
+          ],
+          "behaviorAssertions": [
+            "components-actions-newideaaction--pin-selection: play assertions in src/components/NewIdeaAction.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Pin pending",
+          "storyIds": [
+            "components-actions-newideaaction--pin-pending"
+          ],
+          "behaviorAssertions": [
+            "components-actions-newideaaction--pin-pending: play assertions in src/components/NewIdeaAction.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Close",
+          "storyIds": [
+            "components-actions-newideaaction--close"
+          ],
+          "behaviorAssertions": [
+            "components-actions-newideaaction--close: play assertions in src/components/NewIdeaAction.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Interaction",
+          "storyIds": [
+            "components-actions-newideaaction--interaction"
+          ],
+          "behaviorAssertions": [
+            "components-actions-newideaaction--interaction: play assertions in src/components/NewIdeaAction.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/PhotoSlider.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/PhotoSlider.stories.js",
+      "storyIds": [
+        "components-media-photoslider--read-only-album",
+        "components-media-photoslider--editable",
+        "components-media-photoslider--empty-album",
+        "components-media-photoslider--single-photo",
+        "components-media-photoslider--edit-actions",
+        "components-media-photoslider--read-only-preview"
+      ],
+      "states": [
+        {
+          "name": "Read Only Album",
+          "storyIds": [
+            "components-media-photoslider--read-only-album"
+          ],
+          "behaviorAssertions": [
+            "components-media-photoslider--read-only-album: play assertions in src/components/PhotoSlider.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Editable",
+          "storyIds": [
+            "components-media-photoslider--editable"
+          ],
+          "behaviorAssertions": [
+            "components-media-photoslider--editable: play assertions in src/components/PhotoSlider.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Empty Album",
+          "storyIds": [
+            "components-media-photoslider--empty-album"
+          ],
+          "behaviorAssertions": [
+            "components-media-photoslider--empty-album: play assertions in src/components/PhotoSlider.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Single Photo",
+          "storyIds": [
+            "components-media-photoslider--single-photo"
+          ],
+          "behaviorAssertions": [
+            "components-media-photoslider--single-photo: play assertions in src/components/PhotoSlider.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Caption, remove and preview events",
+          "storyIds": [
+            "components-media-photoslider--edit-actions"
+          ],
+          "behaviorAssertions": [
+            "components-media-photoslider--edit-actions: play assertions in src/components/PhotoSlider.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Read-only photo preview",
+          "storyIds": [
+            "components-media-photoslider--read-only-preview"
+          ],
+          "behaviorAssertions": [
+            "components-media-photoslider--read-only-preview: play assertions in src/components/PhotoSlider.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/PillText.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/PillText.stories.js",
+      "storyIds": [
+        "components-actions-pilltext--playground",
+        "components-actions-pilltext--sizes",
+        "components-actions-pilltext--clickable",
+        "components-actions-pilltext--disabled-interaction",
+        "components-actions-pilltext--selected",
+        "components-actions-pilltext--clickable-interaction",
+        "components-actions-pilltext--exclusive-selection-interaction"
+      ],
+      "states": [
+        {
+          "name": "Playground",
+          "storyIds": [
+            "components-actions-pilltext--playground"
+          ],
+          "behaviorAssertions": [
+            "components-actions-pilltext--playground: play assertions in src/components/PillText.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Sizes",
+          "storyIds": [
+            "components-actions-pilltext--sizes"
+          ],
+          "behaviorAssertions": [
+            "components-actions-pilltext--sizes: play assertions in src/components/PillText.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Clickable",
+          "storyIds": [
+            "components-actions-pilltext--clickable"
+          ],
+          "behaviorAssertions": [
+            "components-actions-pilltext--clickable: play assertions in src/components/PillText.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Disabled Interaction",
+          "storyIds": [
+            "components-actions-pilltext--disabled-interaction"
+          ],
+          "behaviorAssertions": [
+            "components-actions-pilltext--disabled-interaction: play assertions in src/components/PillText.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Selected",
+          "storyIds": [
+            "components-actions-pilltext--selected"
+          ],
+          "behaviorAssertions": [
+            "components-actions-pilltext--selected: play assertions in src/components/PillText.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Clickable Interaction",
+          "storyIds": [
+            "components-actions-pilltext--clickable-interaction"
+          ],
+          "behaviorAssertions": [
+            "components-actions-pilltext--clickable-interaction: play assertions in src/components/PillText.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Exclusive Selection Interaction",
+          "storyIds": [
+            "components-actions-pilltext--exclusive-selection-interaction"
+          ],
+          "behaviorAssertions": [
+            "components-actions-pilltext--exclusive-selection-interaction: play assertions in src/components/PillText.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained staging component with an adjacent direct story."
+    },
+    {
+      "source": "src/components/PresentationDescription.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/PresentationDescription.stories.js",
+      "storyIds": [
+        "components-presentation-presentationdescription--two-line-description",
+        "components-presentation-presentationdescription--long-description"
+      ],
+      "states": [
+        {
+          "name": "Two Line Description",
+          "storyIds": [
+            "components-presentation-presentationdescription--two-line-description"
+          ],
+          "behaviorAssertions": [
+            "components-presentation-presentationdescription--two-line-description: play assertions in src/components/PresentationDescription.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Long Description",
+          "storyIds": [
+            "components-presentation-presentationdescription--long-description"
+          ],
+          "behaviorAssertions": [
+            "components-presentation-presentationdescription--long-description: play assertions in src/components/PresentationDescription.stories.js"
+          ],
+          "visualReviewRequired": true
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/PresentationMap.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/PresentationMap.stories.js",
+      "storyIds": [
+        "components-presentation-presentationmap--map-unavailable-without-credentials",
+        "components-presentation-presentationmap--non-interactive-receiver"
+      ],
+      "states": [
+        {
+          "name": "Unavailable without map credentials",
+          "storyIds": [
+            "components-presentation-presentationmap--map-unavailable-without-credentials"
+          ],
+          "behaviorAssertions": [
+            "components-presentation-presentationmap--map-unavailable-without-credentials: play assertions in src/components/PresentationMap.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Non Interactive Receiver",
+          "storyIds": [
+            "components-presentation-presentationmap--non-interactive-receiver"
+          ],
+          "behaviorAssertions": [
+            "components-presentation-presentationmap--non-interactive-receiver: play assertions in src/components/PresentationMap.stories.js"
+          ],
+          "visualReviewRequired": true
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/PresentationPhoto.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/PresentationPhoto.stories.js",
+      "storyIds": [
+        "components-presentation-presentationphoto--read-only-photo",
+        "components-presentation-presentationphoto--interactive-photo",
+        "components-presentation-presentationphoto--broken-image"
+      ],
+      "states": [
+        {
+          "name": "Read Only Photo",
+          "storyIds": [
+            "components-presentation-presentationphoto--read-only-photo"
+          ],
+          "behaviorAssertions": [
+            "components-presentation-presentationphoto--read-only-photo: play assertions in src/components/PresentationPhoto.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Interactive Photo",
+          "storyIds": [
+            "components-presentation-presentationphoto--interactive-photo"
+          ],
+          "behaviorAssertions": [
+            "components-presentation-presentationphoto--interactive-photo: play assertions in src/components/PresentationPhoto.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Broken Image",
+          "storyIds": [
+            "components-presentation-presentationphoto--broken-image"
+          ],
+          "behaviorAssertions": [
+            "components-presentation-presentationphoto--broken-image: play assertions in src/components/PresentationPhoto.stories.js"
+          ],
+          "visualReviewRequired": true
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/PresentationQr.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/PresentationQr.stories.js",
+      "storyIds": [
+        "components-presentation-presentationqr--audience-link",
+        "components-presentation-presentationqr--invalid-value"
+      ],
+      "states": [
+        {
+          "name": "Audience Link",
+          "storyIds": [
+            "components-presentation-presentationqr--audience-link"
+          ],
+          "behaviorAssertions": [
+            "components-presentation-presentationqr--audience-link: play assertions in src/components/PresentationQr.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Invalid Value",
+          "storyIds": [
+            "components-presentation-presentationqr--invalid-value"
+          ],
+          "behaviorAssertions": [
+            "components-presentation-presentationqr--invalid-value: play assertions in src/components/PresentationQr.stories.js"
+          ],
+          "visualReviewRequired": true
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/PresentationStreetmix.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/PresentationStreetmix.stories.js",
+      "storyIds": [
+        "components-presentation-presentationstreetmix--invalid-link",
+        "components-presentation-presentationstreetmix--stale-link"
+      ],
+      "states": [
+        {
+          "name": "Invalid Link",
+          "storyIds": [
+            "components-presentation-presentationstreetmix--invalid-link"
+          ],
+          "behaviorAssertions": [
+            "components-presentation-presentationstreetmix--invalid-link: play assertions in src/components/PresentationStreetmix.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Stale Link",
+          "storyIds": [
+            "components-presentation-presentationstreetmix--stale-link"
+          ],
+          "behaviorAssertions": [
+            "components-presentation-presentationstreetmix--stale-link: play assertions in src/components/PresentationStreetmix.stories.js"
+          ],
+          "visualReviewRequired": true
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/PreviewSection.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/PreviewSection.stories.js",
+      "storyIds": [
+        "components-sections-previewsection--compact-preview",
+        "components-sections-previewsection--full-details"
+      ],
+      "states": [
+        {
+          "name": "Compact Preview",
+          "storyIds": [
+            "components-sections-previewsection--compact-preview"
+          ],
+          "behaviorAssertions": [
+            "components-sections-previewsection--compact-preview: play assertions in src/components/PreviewSection.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Open full details",
+          "storyIds": [
+            "components-sections-previewsection--full-details"
+          ],
+          "behaviorAssertions": [
+            "components-sections-previewsection--full-details: play assertions in src/components/PreviewSection.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/RecommendedActions.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/RecommendedActions.stories.js",
+      "storyIds": [
+        "components-recommendations-recommendedactions--playground",
+        "components-recommendations-recommendedactions--empty",
+        "components-recommendations-recommendedactions--loading",
+        "components-recommendations-recommendedactions--error",
+        "components-recommendations-recommendedactions--save-interaction",
+        "components-recommendations-recommendedactions--generate-interaction",
+        "components-recommendations-recommendedactions--generate-pending",
+        "components-recommendations-recommendedactions--retry-interaction",
+        "components-recommendations-recommendedactions--cached-during-outage"
+      ],
+      "states": [
+        {
+          "name": "Playground",
+          "storyIds": [
+            "components-recommendations-recommendedactions--playground"
+          ],
+          "behaviorAssertions": [
+            "components-recommendations-recommendedactions--playground: play assertions in src/components/RecommendedActions.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Empty",
+          "storyIds": [
+            "components-recommendations-recommendedactions--empty"
+          ],
+          "behaviorAssertions": [
+            "components-recommendations-recommendedactions--empty: play assertions in src/components/RecommendedActions.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Loading",
+          "storyIds": [
+            "components-recommendations-recommendedactions--loading"
+          ],
+          "behaviorAssertions": [
+            "components-recommendations-recommendedactions--loading: play assertions in src/components/RecommendedActions.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Error",
+          "storyIds": [
+            "components-recommendations-recommendedactions--error"
+          ],
+          "behaviorAssertions": [
+            "components-recommendations-recommendedactions--error: play assertions in src/components/RecommendedActions.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Save Interaction",
+          "storyIds": [
+            "components-recommendations-recommendedactions--save-interaction"
+          ],
+          "behaviorAssertions": [
+            "components-recommendations-recommendedactions--save-interaction: play assertions in src/components/RecommendedActions.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Generate Interaction",
+          "storyIds": [
+            "components-recommendations-recommendedactions--generate-interaction"
+          ],
+          "behaviorAssertions": [
+            "components-recommendations-recommendedactions--generate-interaction: play assertions in src/components/RecommendedActions.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Generate Pending",
+          "storyIds": [
+            "components-recommendations-recommendedactions--generate-pending"
+          ],
+          "behaviorAssertions": [
+            "components-recommendations-recommendedactions--generate-pending: play assertions in src/components/RecommendedActions.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Retry Interaction",
+          "storyIds": [
+            "components-recommendations-recommendedactions--retry-interaction"
+          ],
+          "behaviorAssertions": [
+            "components-recommendations-recommendedactions--retry-interaction: play assertions in src/components/RecommendedActions.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Cached During Outage",
+          "storyIds": [
+            "components-recommendations-recommendedactions--cached-during-outage"
+          ],
+          "behaviorAssertions": [
+            "components-recommendations-recommendedactions--cached-during-outage: play assertions in src/components/RecommendedActions.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/StreetmixPanel.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/StreetmixPanel.stories.js",
+      "storyIds": [
+        "components-media-streetmixpanel--no-saved-design",
+        "components-media-streetmixpanel--saved-design",
+        "components-media-streetmixpanel--pending-generation",
+        "components-media-streetmixpanel--expired-selection",
+        "components-media-streetmixpanel--unauthorized-replacement",
+        "components-media-streetmixpanel--error-and-retry",
+        "components-media-streetmixpanel--pending-generation-preview",
+        "components-media-streetmixpanel--expired-selection-preview",
+        "components-media-streetmixpanel--unauthorized-replacement-preview"
+      ],
+      "states": [
+        {
+          "name": "No saved design",
+          "storyIds": [
+            "components-media-streetmixpanel--no-saved-design"
+          ],
+          "behaviorAssertions": [
+            "components-media-streetmixpanel--no-saved-design: play assertions in src/components/StreetmixPanel.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Saved Design",
+          "storyIds": [
+            "components-media-streetmixpanel--saved-design"
+          ],
+          "behaviorAssertions": [
+            "components-media-streetmixpanel--saved-design: play assertions in src/components/StreetmixPanel.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Pending generation",
+          "storyIds": [
+            "components-media-streetmixpanel--pending-generation"
+          ],
+          "behaviorAssertions": [
+            "components-media-streetmixpanel--pending-generation: play assertions in src/components/StreetmixPanel.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Expired selection",
+          "storyIds": [
+            "components-media-streetmixpanel--expired-selection"
+          ],
+          "behaviorAssertions": [
+            "components-media-streetmixpanel--expired-selection: play assertions in src/components/StreetmixPanel.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Unauthorized replacement",
+          "storyIds": [
+            "components-media-streetmixpanel--unauthorized-replacement"
+          ],
+          "behaviorAssertions": [
+            "components-media-streetmixpanel--unauthorized-replacement: play assertions in src/components/StreetmixPanel.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Error And Retry",
+          "storyIds": [
+            "components-media-streetmixpanel--error-and-retry"
+          ],
+          "behaviorAssertions": [
+            "components-media-streetmixpanel--error-and-retry: play assertions in src/components/StreetmixPanel.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Pending generation preview",
+          "storyIds": [
+            "components-media-streetmixpanel--pending-generation-preview"
+          ],
+          "behaviorAssertions": [
+            "components-media-streetmixpanel--pending-generation-preview: play assertions in src/components/StreetmixPanel.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Expired selection preview",
+          "storyIds": [
+            "components-media-streetmixpanel--expired-selection-preview"
+          ],
+          "behaviorAssertions": [
+            "components-media-streetmixpanel--expired-selection-preview: play assertions in src/components/StreetmixPanel.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Unauthorized replacement preview",
+          "storyIds": [
+            "components-media-streetmixpanel--unauthorized-replacement-preview"
+          ],
+          "behaviorAssertions": [
+            "components-media-streetmixpanel--unauthorized-replacement-preview: play assertions in src/components/StreetmixPanel.stories.js"
+          ],
+          "visualReviewRequired": true
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/StreetmixRoadMap.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/StreetmixRoadMap.stories.js",
+      "storyIds": [
+        "components-maps-streetmixroadmap--map-fallback",
+        "components-maps-streetmixroadmap--selected-street"
+      ],
+      "states": [
+        {
+          "name": "Map Fallback",
+          "storyIds": [
+            "components-maps-streetmixroadmap--map-fallback"
+          ],
+          "behaviorAssertions": [
+            "components-maps-streetmixroadmap--map-fallback: play assertions in src/components/StreetmixRoadMap.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Selected Street",
+          "storyIds": [
+            "components-maps-streetmixroadmap--selected-street"
+          ],
+          "behaviorAssertions": [
+            "components-maps-streetmixroadmap--selected-street: play assertions in src/components/StreetmixRoadMap.stories.js"
+          ],
+          "visualReviewRequired": true
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/StyleSettings.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/StyleSettings.stories.js",
+      "storyIds": [
+        "components-maps-stylesettings--closed",
+        "components-maps-stylesettings--dialog-controls"
+      ],
+      "states": [
+        {
+          "name": "Closed",
+          "storyIds": [
+            "components-maps-stylesettings--closed"
+          ],
+          "behaviorAssertions": [
+            "components-maps-stylesettings--closed: play assertions in src/components/StyleSettings.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Settings and focus restoration",
+          "storyIds": [
+            "components-maps-stylesettings--dialog-controls"
+          ],
+          "behaviorAssertions": [
+            "components-maps-stylesettings--dialog-controls: play assertions in src/components/StyleSettings.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/TabNavigation.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/TabNavigation.stories.js",
+      "storyIds": [
+        "components-navigation-tabnavigation--playground",
+        "components-navigation-tabnavigation--at-surface-level-2",
+        "components-navigation-tabnavigation--at-surface-level-3",
+        "components-navigation-tabnavigation--interaction"
+      ],
+      "states": [
+        {
+          "name": "Playground",
+          "storyIds": [
+            "components-navigation-tabnavigation--playground"
+          ],
+          "behaviorAssertions": [
+            "components-navigation-tabnavigation--playground: play assertions in src/components/TabNavigation.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "At surface level 2",
+          "storyIds": [
+            "components-navigation-tabnavigation--at-surface-level-2"
+          ],
+          "behaviorAssertions": [
+            "components-navigation-tabnavigation--at-surface-level-2: play assertions in src/components/TabNavigation.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "At surface level 3",
+          "storyIds": [
+            "components-navigation-tabnavigation--at-surface-level-3"
+          ],
+          "behaviorAssertions": [
+            "components-navigation-tabnavigation--at-surface-level-3: play assertions in src/components/TabNavigation.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Interaction",
+          "storyIds": [
+            "components-navigation-tabnavigation--interaction"
+          ],
+          "behaviorAssertions": [
+            "components-navigation-tabnavigation--interaction: play assertions in src/components/TabNavigation.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/TextInput.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/TextInput.stories.js",
+      "storyIds": [
+        "components-forms-textinput--floating",
+        "components-forms-textinput--tight"
+      ],
+      "states": [
+        {
+          "name": "Floating",
+          "storyIds": [
+            "components-forms-textinput--floating"
+          ],
+          "behaviorAssertions": [
+            "components-forms-textinput--floating: play assertions in src/components/TextInput.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Tight",
+          "storyIds": [
+            "components-forms-textinput--tight"
+          ],
+          "behaviorAssertions": [
+            "components-forms-textinput--tight: play assertions in src/components/TextInput.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/TextWithInlineButton.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/TextWithInlineButton.stories.js",
+      "storyIds": [
+        "components-forms-textwithinlinebutton--floating-with-square-icon-button",
+        "components-forms-textwithinlinebutton--tight-with-square-icon-button",
+        "components-forms-textwithinlinebutton--tight-with-text-button",
+        "components-forms-textwithinlinebutton--floating-with-text-button"
+      ],
+      "states": [
+        {
+          "name": "Floating w/ Square Icon Button",
+          "storyIds": [
+            "components-forms-textwithinlinebutton--floating-with-square-icon-button"
+          ],
+          "behaviorAssertions": [
+            "components-forms-textwithinlinebutton--floating-with-square-icon-button: play assertions in src/components/TextWithInlineButton.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Tight w/ Square Icon Button",
+          "storyIds": [
+            "components-forms-textwithinlinebutton--tight-with-square-icon-button"
+          ],
+          "behaviorAssertions": [
+            "components-forms-textwithinlinebutton--tight-with-square-icon-button: play assertions in src/components/TextWithInlineButton.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Tight w/ Text Button",
+          "storyIds": [
+            "components-forms-textwithinlinebutton--tight-with-text-button"
+          ],
+          "behaviorAssertions": [
+            "components-forms-textwithinlinebutton--tight-with-text-button: play assertions in src/components/TextWithInlineButton.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Floating w/ Text Button",
+          "storyIds": [
+            "components-forms-textwithinlinebutton--floating-with-text-button"
+          ],
+          "behaviorAssertions": [
+            "components-forms-textwithinlinebutton--floating-with-text-button: play assertions in src/components/TextWithInlineButton.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/ToastNotice.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/ToastNotice.stories.js",
+      "storyIds": [
+        "components-feedback-toastnotice--processing",
+        "components-feedback-toastnotice--error-notice"
+      ],
+      "states": [
+        {
+          "name": "Processing",
+          "storyIds": [
+            "components-feedback-toastnotice--processing"
+          ],
+          "behaviorAssertions": [
+            "components-feedback-toastnotice--processing: play assertions in src/components/ToastNotice.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Error Notice",
+          "storyIds": [
+            "components-feedback-toastnotice--error-notice"
+          ],
+          "behaviorAssertions": [
+            "components-feedback-toastnotice--error-notice: play assertions in src/components/ToastNotice.stories.js"
+          ],
+          "visualReviewRequired": true
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/ToastNotification.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/ToastNotification.stories.js",
+      "storyIds": [
+        "components-feedback-toastnotification--one-toast",
+        "components-feedback-toastnotification--dismiss-interaction",
+        "components-feedback-toastnotification--three-toasts",
+        "components-feedback-toastnotification--auto-dismiss",
+        "components-feedback-toastnotification--extra-button",
+        "components-feedback-toastnotification--extra-button-interaction"
+      ],
+      "states": [
+        {
+          "name": "One toast",
+          "storyIds": [
+            "components-feedback-toastnotification--one-toast"
+          ],
+          "behaviorAssertions": [
+            "components-feedback-toastnotification--one-toast: play assertions in src/components/ToastNotification.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Dismiss Interaction",
+          "storyIds": [
+            "components-feedback-toastnotification--dismiss-interaction"
+          ],
+          "behaviorAssertions": [
+            "components-feedback-toastnotification--dismiss-interaction: play assertions in src/components/ToastNotification.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Three toasts",
+          "storyIds": [
+            "components-feedback-toastnotification--three-toasts"
+          ],
+          "behaviorAssertions": [
+            "components-feedback-toastnotification--three-toasts: play assertions in src/components/ToastNotification.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Auto dismiss",
+          "storyIds": [
+            "components-feedback-toastnotification--auto-dismiss"
+          ],
+          "behaviorAssertions": [
+            "components-feedback-toastnotification--auto-dismiss: play assertions in src/components/ToastNotification.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Extra button",
+          "storyIds": [
+            "components-feedback-toastnotification--extra-button"
+          ],
+          "behaviorAssertions": [
+            "components-feedback-toastnotification--extra-button: play assertions in src/components/ToastNotification.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Extra Button Interaction",
+          "storyIds": [
+            "components-feedback-toastnotification--extra-button-interaction"
+          ],
+          "behaviorAssertions": [
+            "components-feedback-toastnotification--extra-button-interaction: play assertions in src/components/ToastNotification.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained staging component with an adjacent direct story."
+    },
+    {
+      "source": "src/components/Toolbar.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/Toolbar.stories.js",
+      "storyIds": [
+        "components-navigation-toolbar--playground",
+        "components-navigation-toolbar--text-actions",
+        "components-navigation-toolbar--grouped-actions",
+        "components-navigation-toolbar--grouped-actions-interaction",
+        "components-navigation-toolbar--tab-icons",
+        "components-navigation-toolbar--tab-labels",
+        "components-navigation-toolbar--tabs-with-disabled-button",
+        "components-navigation-toolbar--action-interaction",
+        "components-navigation-toolbar--tabs-interaction"
+      ],
+      "states": [
+        {
+          "name": "Playground",
+          "storyIds": [
+            "components-navigation-toolbar--playground"
+          ],
+          "behaviorAssertions": [
+            "components-navigation-toolbar--playground: play assertions in src/components/Toolbar.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Text Actions",
+          "storyIds": [
+            "components-navigation-toolbar--text-actions"
+          ],
+          "behaviorAssertions": [
+            "components-navigation-toolbar--text-actions: play assertions in src/components/Toolbar.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Grouped Actions",
+          "storyIds": [
+            "components-navigation-toolbar--grouped-actions"
+          ],
+          "behaviorAssertions": [
+            "components-navigation-toolbar--grouped-actions: play assertions in src/components/Toolbar.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Grouped Actions Interaction",
+          "storyIds": [
+            "components-navigation-toolbar--grouped-actions-interaction"
+          ],
+          "behaviorAssertions": [
+            "components-navigation-toolbar--grouped-actions-interaction: play assertions in src/components/Toolbar.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Tab Icons",
+          "storyIds": [
+            "components-navigation-toolbar--tab-icons"
+          ],
+          "behaviorAssertions": [
+            "components-navigation-toolbar--tab-icons: play assertions in src/components/Toolbar.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Tab Labels",
+          "storyIds": [
+            "components-navigation-toolbar--tab-labels"
+          ],
+          "behaviorAssertions": [
+            "components-navigation-toolbar--tab-labels: play assertions in src/components/Toolbar.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Tabs With Disabled Button",
+          "storyIds": [
+            "components-navigation-toolbar--tabs-with-disabled-button"
+          ],
+          "behaviorAssertions": [
+            "components-navigation-toolbar--tabs-with-disabled-button: play assertions in src/components/Toolbar.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Action Interaction",
+          "storyIds": [
+            "components-navigation-toolbar--action-interaction"
+          ],
+          "behaviorAssertions": [
+            "components-navigation-toolbar--action-interaction: play assertions in src/components/Toolbar.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Tabs Interaction",
+          "storyIds": [
+            "components-navigation-toolbar--tabs-interaction"
+          ],
+          "behaviorAssertions": [
+            "components-navigation-toolbar--tabs-interaction: play assertions in src/components/Toolbar.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/components/Tray.vue",
+      "kind": "component",
+      "coverage": "direct",
+      "storyFile": "src/components/Tray.stories.js",
+      "storyIds": [
+        "components-containers-tray--with-header",
+        "components-containers-tray--with-toolbar",
+        "components-containers-tray--short-body",
+        "components-containers-tray--long-body-preview",
+        "components-containers-tray--short-body-preview"
+      ],
+      "states": [
+        {
+          "name": "With Header",
+          "storyIds": [
+            "components-containers-tray--with-header"
+          ],
+          "behaviorAssertions": [
+            "components-containers-tray--with-header: play assertions in src/components/Tray.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "With Toolbar",
+          "storyIds": [
+            "components-containers-tray--with-toolbar"
+          ],
+          "behaviorAssertions": [
+            "components-containers-tray--with-toolbar: play assertions in src/components/Tray.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Short Body",
+          "storyIds": [
+            "components-containers-tray--short-body"
+          ],
+          "behaviorAssertions": [
+            "components-containers-tray--short-body: play assertions in src/components/Tray.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Long body preview",
+          "storyIds": [
+            "components-containers-tray--long-body-preview"
+          ],
+          "behaviorAssertions": [
+            "components-containers-tray--long-body-preview: play assertions in src/components/Tray.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Short body preview",
+          "storyIds": [
+            "components-containers-tray--short-body-preview"
+          ],
+          "behaviorAssertions": [
+            "components-containers-tray--short-body-preview: play assertions in src/components/Tray.stories.js"
+          ],
+          "visualReviewRequired": true
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Retained canonical component with adjacent direct CSF story."
+    },
+    {
+      "source": "src/views/BookmarksView.vue",
+      "kind": "view",
+      "coverage": "screen",
+      "storyFile": "src/views/BookmarksView.stories.js",
+      "storyIds": [
+        "screens-saved-ideas--saved-idea",
+        "screens-saved-ideas--empty",
+        "screens-saved-ideas--undo-removal"
+      ],
+      "states": [
+        {
+          "name": "Saved idea",
+          "storyIds": [
+            "screens-saved-ideas--saved-idea"
+          ],
+          "behaviorAssertions": [
+            "screens-saved-ideas--saved-idea: play assertions in src/views/BookmarksView.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Empty",
+          "storyIds": [
+            "screens-saved-ideas--empty"
+          ],
+          "behaviorAssertions": [
+            "screens-saved-ideas--empty: play assertions in src/views/BookmarksView.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Remove and restore a saved idea",
+          "storyIds": [
+            "screens-saved-ideas--undo-removal"
+          ],
+          "behaviorAssertions": [
+            "screens-saved-ideas--undo-removal: play assertions in src/views/BookmarksView.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Production view exercised by its adjacent screen story."
+    },
+    {
+      "source": "src/views/BrowseView.vue",
+      "kind": "view",
+      "coverage": "screen",
+      "storyFile": "src/views/BrowseView.stories.js",
+      "storyIds": [
+        "screens-browse--default",
+        "screens-browse--map-mode",
+        "screens-browse--empty",
+        "screens-browse--loading",
+        "screens-browse--service-error"
+      ],
+      "states": [
+        {
+          "name": "Default",
+          "storyIds": [
+            "screens-browse--default"
+          ],
+          "behaviorAssertions": [
+            "screens-browse--default: play assertions in src/views/BrowseView.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Map mode",
+          "storyIds": [
+            "screens-browse--map-mode"
+          ],
+          "behaviorAssertions": [
+            "screens-browse--map-mode: play assertions in src/views/BrowseView.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Empty",
+          "storyIds": [
+            "screens-browse--empty"
+          ],
+          "behaviorAssertions": [
+            "screens-browse--empty: play assertions in src/views/BrowseView.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Loading",
+          "storyIds": [
+            "screens-browse--loading"
+          ],
+          "behaviorAssertions": [
+            "screens-browse--loading: play assertions in src/views/BrowseView.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Service Error",
+          "storyIds": [
+            "screens-browse--service-error"
+          ],
+          "behaviorAssertions": [
+            "screens-browse--service-error: play assertions in src/views/BrowseView.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Production view exercised by its adjacent screen story."
+    },
+    {
+      "source": "src/views/IdeaView.vue",
+      "kind": "view",
+      "coverage": "screen",
+      "storyFile": "src/views/IdeaView.stories.js",
+      "storyIds": [
+        "screens-idea--default",
+        "screens-idea--unavailable",
+        "screens-idea--loading",
+        "screens-idea--retry-after-outage"
+      ],
+      "states": [
+        {
+          "name": "Default",
+          "storyIds": [
+            "screens-idea--default"
+          ],
+          "behaviorAssertions": [
+            "screens-idea--default: play assertions in src/views/IdeaView.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Unavailable idea",
+          "storyIds": [
+            "screens-idea--unavailable"
+          ],
+          "behaviorAssertions": [
+            "screens-idea--unavailable: play assertions in src/views/IdeaView.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Loading",
+          "storyIds": [
+            "screens-idea--loading"
+          ],
+          "behaviorAssertions": [
+            "screens-idea--loading: play assertions in src/views/IdeaView.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Retry after an outage",
+          "storyIds": [
+            "screens-idea--retry-after-outage"
+          ],
+          "behaviorAssertions": [
+            "screens-idea--retry-after-outage: play assertions in src/views/IdeaView.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Production view exercised by its adjacent screen story."
+    },
+    {
+      "source": "src/views/MyActionsView.vue",
+      "kind": "view",
+      "coverage": "screen",
+      "storyFile": "src/views/MyActionsView.stories.js",
+      "storyIds": [
+        "screens-my-actions--saved-actions",
+        "screens-my-actions--empty",
+        "screens-my-actions--undo-removal"
+      ],
+      "states": [
+        {
+          "name": "Saved Actions",
+          "storyIds": [
+            "screens-my-actions--saved-actions"
+          ],
+          "behaviorAssertions": [
+            "screens-my-actions--saved-actions: play assertions in src/views/MyActionsView.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Empty",
+          "storyIds": [
+            "screens-my-actions--empty"
+          ],
+          "behaviorAssertions": [
+            "screens-my-actions--empty: play assertions in src/views/MyActionsView.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Remove and restore a saved action",
+          "storyIds": [
+            "screens-my-actions--undo-removal"
+          ],
+          "behaviorAssertions": [
+            "screens-my-actions--undo-removal: play assertions in src/views/MyActionsView.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Production view exercised by its adjacent screen story."
+    },
+    {
+      "source": "src/views/PresentationAudienceView.vue",
+      "kind": "view",
+      "coverage": "screen",
+      "storyFile": "src/views/PresentationAudienceView.stories.js",
+      "storyIds": [
+        "screens-presentation-audience--connected-viewer",
+        "screens-presentation-audience--disconnected",
+        "screens-presentation-audience--ended"
+      ],
+      "states": [
+        {
+          "name": "Connected viewer",
+          "storyIds": [
+            "screens-presentation-audience--connected-viewer"
+          ],
+          "behaviorAssertions": [
+            "screens-presentation-audience--connected-viewer: play assertions in src/views/PresentationAudienceView.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Disconnected",
+          "storyIds": [
+            "screens-presentation-audience--disconnected"
+          ],
+          "behaviorAssertions": [
+            "screens-presentation-audience--disconnected: play assertions in src/views/PresentationAudienceView.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Ended",
+          "storyIds": [
+            "screens-presentation-audience--ended"
+          ],
+          "behaviorAssertions": [
+            "screens-presentation-audience--ended: play assertions in src/views/PresentationAudienceView.stories.js"
+          ],
+          "visualReviewRequired": true
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Production view exercised by its adjacent screen story."
+    },
+    {
+      "source": "src/views/PresentationRemoteAudience.vue",
+      "kind": "view",
+      "coverage": "screen",
+      "storyFile": "src/views/PresentationRemoteShell.stories.js",
+      "storyIds": [
+        "screens-presentation-remote--controller",
+        "screens-presentation-remote--find-ideas",
+        "screens-presentation-remote--style-settings",
+        "screens-presentation-remote--audience-controls"
+      ],
+      "states": [
+        {
+          "name": "Controller",
+          "storyIds": [
+            "screens-presentation-remote--controller"
+          ],
+          "behaviorAssertions": [
+            "screens-presentation-remote--controller: play assertions in src/views/PresentationRemoteShell.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Find ideas",
+          "storyIds": [
+            "screens-presentation-remote--find-ideas"
+          ],
+          "behaviorAssertions": [
+            "screens-presentation-remote--find-ideas: play assertions in src/views/PresentationRemoteShell.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Style settings",
+          "storyIds": [
+            "screens-presentation-remote--style-settings"
+          ],
+          "behaviorAssertions": [
+            "screens-presentation-remote--style-settings: play assertions in src/views/PresentationRemoteShell.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Audience Controls",
+          "storyIds": [
+            "screens-presentation-remote--audience-controls"
+          ],
+          "behaviorAssertions": [
+            "screens-presentation-remote--audience-controls: play assertions in src/views/PresentationRemoteShell.stories.js"
+          ],
+          "visualReviewRequired": true
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Remote route child exercised through the production PresentationRemoteShell harness."
+    },
+    {
+      "source": "src/views/PresentationRemoteController.vue",
+      "kind": "view",
+      "coverage": "screen",
+      "storyFile": "src/views/PresentationRemoteShell.stories.js",
+      "storyIds": [
+        "screens-presentation-remote--controller",
+        "screens-presentation-remote--find-ideas",
+        "screens-presentation-remote--style-settings",
+        "screens-presentation-remote--audience-controls"
+      ],
+      "states": [
+        {
+          "name": "Controller",
+          "storyIds": [
+            "screens-presentation-remote--controller"
+          ],
+          "behaviorAssertions": [
+            "screens-presentation-remote--controller: play assertions in src/views/PresentationRemoteShell.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Find ideas",
+          "storyIds": [
+            "screens-presentation-remote--find-ideas"
+          ],
+          "behaviorAssertions": [
+            "screens-presentation-remote--find-ideas: play assertions in src/views/PresentationRemoteShell.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Style settings",
+          "storyIds": [
+            "screens-presentation-remote--style-settings"
+          ],
+          "behaviorAssertions": [
+            "screens-presentation-remote--style-settings: play assertions in src/views/PresentationRemoteShell.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Audience Controls",
+          "storyIds": [
+            "screens-presentation-remote--audience-controls"
+          ],
+          "behaviorAssertions": [
+            "screens-presentation-remote--audience-controls: play assertions in src/views/PresentationRemoteShell.stories.js"
+          ],
+          "visualReviewRequired": true
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Remote route child exercised through the production PresentationRemoteShell harness."
+    },
+    {
+      "source": "src/views/PresentationRemoteIdeas.vue",
+      "kind": "view",
+      "coverage": "screen",
+      "storyFile": "src/views/PresentationRemoteShell.stories.js",
+      "storyIds": [
+        "screens-presentation-remote--controller",
+        "screens-presentation-remote--find-ideas",
+        "screens-presentation-remote--style-settings",
+        "screens-presentation-remote--audience-controls"
+      ],
+      "states": [
+        {
+          "name": "Controller",
+          "storyIds": [
+            "screens-presentation-remote--controller"
+          ],
+          "behaviorAssertions": [
+            "screens-presentation-remote--controller: play assertions in src/views/PresentationRemoteShell.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Find ideas",
+          "storyIds": [
+            "screens-presentation-remote--find-ideas"
+          ],
+          "behaviorAssertions": [
+            "screens-presentation-remote--find-ideas: play assertions in src/views/PresentationRemoteShell.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Style settings",
+          "storyIds": [
+            "screens-presentation-remote--style-settings"
+          ],
+          "behaviorAssertions": [
+            "screens-presentation-remote--style-settings: play assertions in src/views/PresentationRemoteShell.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Audience Controls",
+          "storyIds": [
+            "screens-presentation-remote--audience-controls"
+          ],
+          "behaviorAssertions": [
+            "screens-presentation-remote--audience-controls: play assertions in src/views/PresentationRemoteShell.stories.js"
+          ],
+          "visualReviewRequired": true
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Remote route child exercised through the production PresentationRemoteShell harness."
+    },
+    {
+      "source": "src/views/PresentationRemoteShell.vue",
+      "kind": "view",
+      "coverage": "screen",
+      "storyFile": "src/views/PresentationRemoteShell.stories.js",
+      "storyIds": [
+        "screens-presentation-remote--controller",
+        "screens-presentation-remote--find-ideas",
+        "screens-presentation-remote--style-settings",
+        "screens-presentation-remote--audience-controls"
+      ],
+      "states": [
+        {
+          "name": "Controller",
+          "storyIds": [
+            "screens-presentation-remote--controller"
+          ],
+          "behaviorAssertions": [
+            "screens-presentation-remote--controller: play assertions in src/views/PresentationRemoteShell.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Find ideas",
+          "storyIds": [
+            "screens-presentation-remote--find-ideas"
+          ],
+          "behaviorAssertions": [
+            "screens-presentation-remote--find-ideas: play assertions in src/views/PresentationRemoteShell.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Style settings",
+          "storyIds": [
+            "screens-presentation-remote--style-settings"
+          ],
+          "behaviorAssertions": [
+            "screens-presentation-remote--style-settings: play assertions in src/views/PresentationRemoteShell.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Audience Controls",
+          "storyIds": [
+            "screens-presentation-remote--audience-controls"
+          ],
+          "behaviorAssertions": [
+            "screens-presentation-remote--audience-controls: play assertions in src/views/PresentationRemoteShell.stories.js"
+          ],
+          "visualReviewRequired": true
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Production view exercised by its adjacent screen story."
+    },
+    {
+      "source": "src/views/PresentationRemoteStyles.vue",
+      "kind": "view",
+      "coverage": "screen",
+      "storyFile": "src/views/PresentationRemoteShell.stories.js",
+      "storyIds": [
+        "screens-presentation-remote--controller",
+        "screens-presentation-remote--find-ideas",
+        "screens-presentation-remote--style-settings",
+        "screens-presentation-remote--audience-controls"
+      ],
+      "states": [
+        {
+          "name": "Controller",
+          "storyIds": [
+            "screens-presentation-remote--controller"
+          ],
+          "behaviorAssertions": [
+            "screens-presentation-remote--controller: play assertions in src/views/PresentationRemoteShell.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Find ideas",
+          "storyIds": [
+            "screens-presentation-remote--find-ideas"
+          ],
+          "behaviorAssertions": [
+            "screens-presentation-remote--find-ideas: play assertions in src/views/PresentationRemoteShell.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Style settings",
+          "storyIds": [
+            "screens-presentation-remote--style-settings"
+          ],
+          "behaviorAssertions": [
+            "screens-presentation-remote--style-settings: play assertions in src/views/PresentationRemoteShell.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Audience Controls",
+          "storyIds": [
+            "screens-presentation-remote--audience-controls"
+          ],
+          "behaviorAssertions": [
+            "screens-presentation-remote--audience-controls: play assertions in src/views/PresentationRemoteShell.stories.js"
+          ],
+          "visualReviewRequired": true
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Remote route child exercised through the production PresentationRemoteShell harness."
+    },
+    {
+      "source": "src/views/PresentationTVView.vue",
+      "kind": "view",
+      "coverage": "screen",
+      "storyFile": "src/views/PresentationTVView.stories.js",
+      "storyIds": [
+        "screens-presentation-tv--active-receiver"
+      ],
+      "states": [
+        {
+          "name": "Active receiver",
+          "storyIds": [
+            "screens-presentation-tv--active-receiver"
+          ],
+          "behaviorAssertions": [
+            "screens-presentation-tv--active-receiver: play assertions in src/views/PresentationTVView.stories.js"
+          ],
+          "visualReviewRequired": true
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Production view exercised by its adjacent screen story."
+    },
+    {
+      "source": "src/views/SubmitView.vue",
+      "kind": "view",
+      "coverage": "screen",
+      "storyFile": "src/views/SubmitView.stories.js",
+      "storyIds": [
+        "screens-create-idea--locate",
+        "screens-create-idea--attach-photos",
+        "screens-create-idea--describe",
+        "screens-create-idea--review",
+        "screens-create-idea--review-validation",
+        "screens-create-idea--submission-pending",
+        "screens-create-idea--submission-failure-and-retry",
+        "screens-create-idea--submission-pending-preview",
+        "screens-create-idea--submission-failure-preview",
+        "screens-create-idea--submission-success-preview",
+        "screens-create-idea--locate-without-map"
+      ],
+      "states": [
+        {
+          "name": "Locate",
+          "storyIds": [
+            "screens-create-idea--locate"
+          ],
+          "behaviorAssertions": [
+            "screens-create-idea--locate: factory play assertions in src/views/SubmitView.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Attach Photos",
+          "storyIds": [
+            "screens-create-idea--attach-photos"
+          ],
+          "behaviorAssertions": [
+            "screens-create-idea--attach-photos: factory play assertions in src/views/SubmitView.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Describe",
+          "storyIds": [
+            "screens-create-idea--describe"
+          ],
+          "behaviorAssertions": [
+            "screens-create-idea--describe: factory play assertions in src/views/SubmitView.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Review",
+          "storyIds": [
+            "screens-create-idea--review"
+          ],
+          "behaviorAssertions": [
+            "screens-create-idea--review: factory play assertions in src/views/SubmitView.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Review validation",
+          "storyIds": [
+            "screens-create-idea--review-validation"
+          ],
+          "behaviorAssertions": [
+            "screens-create-idea--review-validation: play assertions in src/views/SubmitView.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Submission pending",
+          "storyIds": [
+            "screens-create-idea--submission-pending"
+          ],
+          "behaviorAssertions": [
+            "screens-create-idea--submission-pending: play assertions in src/views/SubmitView.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Submission failure and retry",
+          "storyIds": [
+            "screens-create-idea--submission-failure-and-retry"
+          ],
+          "behaviorAssertions": [
+            "screens-create-idea--submission-failure-and-retry: play assertions in src/views/SubmitView.stories.js"
+          ],
+          "visualReviewRequired": false
+        },
+        {
+          "name": "Submission pending preview",
+          "storyIds": [
+            "screens-create-idea--submission-pending-preview"
+          ],
+          "behaviorAssertions": [
+            "screens-create-idea--submission-pending-preview: play assertions in src/views/SubmitView.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Submission failure preview",
+          "storyIds": [
+            "screens-create-idea--submission-failure-preview"
+          ],
+          "behaviorAssertions": [
+            "screens-create-idea--submission-failure-preview: play assertions in src/views/SubmitView.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Submission success preview",
+          "storyIds": [
+            "screens-create-idea--submission-success-preview"
+          ],
+          "behaviorAssertions": [
+            "screens-create-idea--submission-success-preview: play assertions in src/views/SubmitView.stories.js"
+          ],
+          "visualReviewRequired": true
+        },
+        {
+          "name": "Locate without a map",
+          "storyIds": [
+            "screens-create-idea--locate-without-map"
+          ],
+          "behaviorAssertions": [
+            "screens-create-idea--locate-without-map: play assertions in src/views/SubmitView.stories.js"
+          ],
+          "visualReviewRequired": false
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Production view exercised by its adjacent screen story."
+    },
+    {
+      "source": "src/views/TestDiagramView.vue",
+      "kind": "view",
+      "coverage": "screen",
+      "storyFile": "src/views/TestDiagramView.stories.js",
+      "storyIds": [
+        "screens-location-diagram--default"
+      ],
+      "states": [
+        {
+          "name": "Default",
+          "storyIds": [
+            "screens-location-diagram--default"
+          ],
+          "behaviorAssertions": [
+            "screens-location-diagram--default: play assertions in src/views/TestDiagramView.stories.js"
+          ],
+          "visualReviewRequired": true
+        }
+      ],
+      "exception": null,
+      "visualStatus": {
+        "status": "pending",
+        "evidenceRef": null
+      },
+      "disposition": "Production view exercised by its adjacent screen story."
+    }
+  ],
+  "stateGaps": []
+}

@@ -1,0 +1,245 @@
+{
+  "date": "2026-12-20",
+  "note": "Local browser emulation. One screenshot and scan per profile and state. Includes earlier captures and targeted reruns. A state count is not a count of passed assertions. Each rule lists affected states, except the repeated viewport finding which is counted. Incomplete rules need manual review.",
+  "states": {
+    "browse": [
+      "browse-map",
+      "browse-list",
+      "details",
+      "photo-preview",
+      "photo-second",
+      "search-results",
+      "settings-menu",
+      "marker-settings",
+      "marker-settings-rotated",
+      "rail-settings",
+      "theme-switched"
+    ],
+    "submit": [
+      "submit-locate",
+      "submit-photos-empty",
+      "submit-photo-added",
+      "description-invalid",
+      "description-long",
+      "submit-review",
+      "draft-restored",
+      "submit-reopened-at-locate",
+      "review-invalid",
+      "submission-loading",
+      "submission-error",
+      "submission-success"
+    ],
+    "recovery": [
+      "browse-empty",
+      "location-denied",
+      "enlarged-text",
+      "detail-error"
+    ],
+    "presentation": [
+      "presentation-tv-setup",
+      "presentation-remote-pairing",
+      "presentation-audience-join",
+      "presentation-audience-landscape",
+      "presentation-audience-narrow"
+    ],
+    "saved": [
+      "idea-list-320",
+      "idea-list-844",
+      "idea-list-1280",
+      "idea-detail-bookmark-320"
+    ]
+  },
+  "captures": 360,
+  "profiles": {
+    "android-dark": {
+      "captures": 36,
+      "missing": [],
+      "axeFindings": {
+        "meta-viewport": 36
+      },
+      "incompleteRules": {
+        "color-contrast": 26
+      },
+      "layoutFlags": {
+        "obstructed-control": 137,
+        "touch-target": 56
+      },
+      "captureSets": {
+        "audit-final-journeys": 27,
+        "audit-retakes": 2,
+        "journey-profiles": 7
+      }
+    },
+    "android-light": {
+      "captures": 36,
+      "missing": [],
+      "axeFindings": {
+        "meta-viewport": 36
+      },
+      "incompleteRules": {
+        "color-contrast": 26
+      },
+      "layoutFlags": {
+        "obstructed-control": 144,
+        "touch-target": 63
+      },
+      "captureSets": {
+        "audit-more": 15,
+        "audit-retakes": 2,
+        "journey-profiles": 19
+      }
+    },
+    "desktop-dark": {
+      "captures": 36,
+      "missing": [],
+      "axeFindings": {
+        "meta-viewport": 36
+      },
+      "incompleteRules": {
+        "color-contrast": 26
+      },
+      "layoutFlags": {
+        "obstructed-control": 108,
+        "touch-target": 56
+      },
+      "captureSets": {
+        "journey-profiles": 36
+      }
+    },
+    "desktop-light": {
+      "captures": 36,
+      "missing": [],
+      "axeFindings": {
+        "meta-viewport": 36
+      },
+      "incompleteRules": {
+        "color-contrast": 26
+      },
+      "layoutFlags": {
+        "obstructed-control": 108,
+        "touch-target": 56
+      },
+      "captureSets": {
+        "journey-profiles": 36
+      }
+    },
+    "iphone-dark": {
+      "captures": 36,
+      "missing": [],
+      "axeFindings": {
+        "meta-viewport": 36
+      },
+      "incompleteRules": {
+        "color-contrast": 26
+      },
+      "layoutFlags": {
+        "obstructed-control": 137,
+        "touch-target": 53
+      },
+      "captureSets": {
+        "audit-retakes": 2,
+        "audit-submit-compact": 12,
+        "journey-profiles": 22
+      }
+    },
+    "iphone-light": {
+      "captures": 36,
+      "missing": [],
+      "axeFindings": {
+        "meta-viewport": 36
+      },
+      "incompleteRules": {
+        "color-contrast": 26
+      },
+      "layoutFlags": {
+        "obstructed-control": 137,
+        "touch-target": 53
+      },
+      "captureSets": {
+        "audit-final-journeys": 11,
+        "audit-mobile-final": 16,
+        "audit-retakes": 2,
+        "journey-profiles": 7
+      }
+    },
+    "landscape-dark": {
+      "captures": 36,
+      "missing": [],
+      "axeFindings": {
+        "meta-viewport": 36
+      },
+      "incompleteRules": {
+        "color-contrast": 26
+      },
+      "layoutFlags": {
+        "obstructed-control": 133,
+        "touch-target": 49
+      },
+      "captureSets": {
+        "audit-reload-shots": 1,
+        "audit-saved": 4,
+        "audit-submit-compact": 11,
+        "journey-profiles": 20
+      }
+    },
+    "landscape-light": {
+      "captures": 36,
+      "missing": [],
+      "axeFindings": {
+        "meta-viewport": 36
+      },
+      "incompleteRules": {
+        "color-contrast": 26
+      },
+      "layoutFlags": {
+        "obstructed-control": 133,
+        "touch-target": 49
+      },
+      "captureSets": {
+        "audit-reload-shots": 1,
+        "audit-review-shots": 1,
+        "audit-saved": 4,
+        "audit-submit-compact": 10,
+        "journey-profiles": 20
+      }
+    },
+    "narrow-dark": {
+      "captures": 36,
+      "missing": [],
+      "axeFindings": {
+        "meta-viewport": 36
+      },
+      "incompleteRules": {
+        "color-contrast": 28
+      },
+      "layoutFlags": {
+        "obstructed-control": 136,
+        "touch-target": 51
+      },
+      "captureSets": {
+        "audit-reload-shots": 1,
+        "audit-submit-compact": 11,
+        "journey-profiles": 24
+      }
+    },
+    "narrow-light": {
+      "captures": 36,
+      "missing": [],
+      "axeFindings": {
+        "meta-viewport": 36
+      },
+      "incompleteRules": {
+        "color-contrast": 28
+      },
+      "layoutFlags": {
+        "obstructed-control": 136,
+        "touch-target": 51
+      },
+      "captureSets": {
+        "audit-reload-shots": 1,
+        "audit-submit-compact": 11,
+        "journey-profiles": 24
+      }
+    }
+  }
+}

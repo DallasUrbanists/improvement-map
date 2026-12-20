@@ -6,7 +6,7 @@ const surfaceLevelAttribute = level => isTransparent(level) ? 'transparent' : St
 const paragraph = '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio. Praesent libero.</p>';
 
 export default {
-  title: 'CONTAINERS/Accordion',
+  title: 'Components/Containers/Accordion',
   component: Accordion,
   args: {
     surfaceLevel: 1,

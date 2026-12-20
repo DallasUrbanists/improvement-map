@@ -101,7 +101,7 @@ test('style settings and advanced map settings preserve controls and focus', asy
   const settings = modal(page, 'Map settings');
   await expectConfiguration(settings, 'tall', 'center', true);
   await expect(style).toHaveCount(0);
-  await settings.getByRole('button', { name: 'Reset markers settings' }).click();
+  await settings.getByRole('button', { name: 'Reset to default for markers' }).click();
   await settings.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(opener).toBeFocused();
   await opener.click();

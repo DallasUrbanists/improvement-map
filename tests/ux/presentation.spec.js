@@ -20,7 +20,8 @@ test('presentation setup shells stay separate from the regular workspace on a na
   await expect(page.getByRole('heading', { name: 'Present on TV' })).toBeVisible();
   await expect(page.locator('.map-workspace')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Start presentation' })).toBeVisible();
-  await checkpoint('presentation-tv-setup');
+  const setup = await checkpoint('presentation-tv-setup');
+  if (setup) expect(setup.accessibility.filter(rule => rule.id === 'color-contrast')).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(321);
 
   await page.goto('/remote');
@@ -43,17 +44,46 @@ test('audience view fits narrow and landscape layouts with clear top-corner cont
   const checkpoint = audit(page, test.info());
   await installPresentationServer(page, server);
 
-  await page.goto('/tv');
-  await page.getByRole('button', { name: 'Start presentation' }).click();
-  const presenterCode = await page.locator('.tv-presenter-code').innerText();
-  await page.goto('/remote');
-  await page.getByLabel('Presenter code').fill(presenterCode);
-  await page.getByRole('button', { name: 'Connect remote' }).click();
-  await page.getByRole('button', { name: 'Open remote menu' }).click();
-  await page.getByRole('menuitem', { name: 'Find ideas' }).click();
-  await page.getByRole('button', { name: 'Present: Protected bike lane on Main Street' }).click();
-  const audienceCode = await page.evaluate(async () => (await import('/src/services/presentationSession.js')).presentationSession.credential.audienceCode);
+  // No idea is selected at pairing. Even in landscape the presenter must be
+  // able to reach the idea picker instead of seeing an empty stage.
+  // Keep the TV and remote connected when the audience joins. Navigating a
+  // single page between roles aborts active sync requests in WebKit.
+  const participantErrors = [];
+  async function participant(path) {
+    const device = await page.context().newPage();
+    device.on('pageerror', error => participantErrors.push(error.message));
+    await installPresentationServer(device, server);
+    await device.setViewportSize({ width: 844, height: 390 });
+    await device.goto(path);
+    return device;
+  }
+  const tv = await participant('/tv');
+  await tv.getByRole('button', { name: 'Start presentation' }).click();
+  const presenterCode = await tv.locator('.tv-presenter-code').innerText();
+  const remote = await participant('/remote');
+  let catalogOffline = true;
+  await remote.route('**/presentation/sessions/*/ideas?*', route => catalogOffline && route.request().method() === 'GET'
+    ? route.fulfill({ status: 503, headers: { 'Access-Control-Allow-Origin': '*' }, json: { message: 'Catalog offline' } })
+    : route.fallback());
+  await remote.getByLabel('Presenter code').fill(presenterCode);
+  await remote.getByRole('button', { name: 'Connect remote' }).click();
+  const trigger = remote.getByRole('button', { name: 'Open remote menu' });
+  await trigger.click();
+  await expect(remote.getByRole('menuitem', { name: 'Controller' })).toBeFocused();
+  await remote.keyboard.press('ArrowDown');
+  await expect(remote.getByRole('menuitem', { name: 'Find ideas' })).toBeFocused();
+  await remote.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await remote.getByRole('menuitem', { name: 'Find ideas' }).click();
+  await expect(remote.getByRole('button', { name: 'Retry loading ideas' })).toBeEnabled();
+  await expect(remote.getByText('Loading ideas…')).toHaveCount(0);
+  catalogOffline = false;
+  await remote.getByRole('button', { name: 'Retry loading ideas' }).click();
+  await remote.getByRole('button', { name: 'Present: Protected bike lane on Main Street' }).click();
+  const audienceCode = await remote.evaluate(async () => (await import('/src/services/presentationSession.js')).presentationSession.credential.audienceCode);
 
+  await page.bringToFront();
   await page.setViewportSize({ width: 844, height: 390 });
   await page.goto('/audience');
   await page.getByLabel('Audience viewing code').fill(audienceCode);
@@ -72,4 +102,52 @@ test('audience view fits narrow and landscape layouts with clear top-corner cont
   const statusAfterResize = await page.locator('.audience-status-control').boundingBox();
   expect(controls.y).toBeGreaterThan(tabs.y + tabs.height);
   expect(controls.x + controls.width).toBeLessThan(statusAfterResize.x + 44);
+
+  await page.getByRole('button', { name: 'Photos', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Photos', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  const title = await page.locator('.audience-photo .audience-idea-title').boundingBox();
+  const photoControls = await page.locator('.audience-bottom-controls').boundingBox();
+  expect(title.y + title.height).toBeLessThanOrEqual(photoControls.y);
+  await page.screenshot({ path: test.info().outputPath('audience-photo-narrow.png') });
+  await page.getByRole('button', { name: 'Next photo' }).click();
+  let release;
+  const hold = new Promise(resolve => { release = resolve; });
+  await page.route('**/streetmix-thumbnail', async route => {
+    await hold;
+    await route.fallback();
+  });
+  await page.getByRole('button', { name: 'Show preview image' }).click();
+  try {
+    await expect(page.getByText('Loading Streetmix preview…')).toBeVisible();
+    await expect(page.getByText('Streetmix preview image is unavailable.')).toHaveCount(0);
+  } finally { release(); }
+  await expect(page.getByRole('img', { name: 'Saved Streetmix design image' })).toBeVisible();
+  const description = page.getByRole('button', { name: 'Description', exact: true });
+  await description.click();
+  await expect(description).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Return to presenter' }).click();
+  await expect(page.getByRole('button', { name: 'Map', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  expect(participantErrors).toEqual([]);
+});
+
+test('a failed End request keeps the TV session available to retry', async ({ page, baseURL }) => {
+  const server = new PresentationTestServer({ appOrigin: new URL(baseURL).origin });
+  await installPresentationServer(page, server);
+  let ends = 0;
+  await page.route('**/presentation/sessions/*', route => {
+    if (route.request().method() === 'DELETE' && ++ends === 1) return route.abort();
+    return route.fallback();
+  });
+  await page.goto('/tv');
+  await page.getByRole('button', { name: 'Start presentation' }).click();
+  const end = page.getByRole('button', { name: 'End', exact: true });
+  await end.click();
+  await expect(page.getByRole('alert')).toContainText('could not confirm');
+  await expect(page.locator('.tv-presenter-code')).toHaveText('01234');
+  expect(await page.evaluate(() => Boolean(sessionStorage.getItem('presentation-active-v1')))).toBe(true);
+  await end.click();
+  await expect(page.getByRole('button', { name: 'Start presentation' })).toBeVisible();
+  expect(ends).toBe(2);
+  expect([...server.sessions.values()][0].status).toBe('ended');
+  expect(await page.evaluate(() => sessionStorage.getItem('presentation-active-v1'))).toBeNull();
 });

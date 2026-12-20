@@ -26,7 +26,12 @@ function read() {
 }
 const state = ref(read());
 window.addEventListener('storage', event => {
-  if (event.key === ACTIONS_STORAGE_KEY || event.key === null) state.value = read();
+  if (event.key !== ACTIONS_STORAGE_KEY && event.key !== null) return;
+  const next = read();
+  if (readable) {
+    state.value = next;
+    storageNotice.value = '';
+  }
 });
 function write(change) {
   const next = read();
@@ -45,8 +50,9 @@ function write(change) {
 export const savedActions = computed(() => Object.values(state.value.saved).sort((a, b) => b.savedAt.localeCompare(a.savedAt)));
 export const isSaved = key => !!state.value.saved[key];
 export const isHidden = key => !!state.value.hidden[key];
+const text = value => typeof value === 'string' ? value : '';
 export function saveAction(action, suggestion) {
-  return write(data => { data.saved[action.key] = { action, suggestionId: String(suggestion.id), suggestionSummary: suggestion.content?.summary || suggestion.summary || 'Suggestion', savedAt: new Date().toISOString() }; });
+  return write(data => { data.saved[action.key] = { action, suggestionId: String(suggestion.id), suggestionSummary: text(suggestion.content?.summary) || text(suggestion.summary) || 'Suggestion', savedAt: new Date().toISOString() }; });
 }
 export const removeAction = key => write(data => { delete data.saved[key]; });
 export const setHidden = (key, hidden) => write(data => {
@@ -68,11 +74,12 @@ export function recommendationInput(suggestion) {
 }
 export function normalizeActions(items, suggestionId, catalog = false) {
   const seen = new Set();
-  return items.filter(a => a && a.id != null && typeof a.summary === 'string').map(a => {
+  return items.filter(a => a && a.id != null && text(a.summary).trim()).map(a => {
     const catalogId = catalog ? String(a.id) : a.recommendableId;
     return { id: String(a.id), catalogId, key: JSON.stringify([String(suggestionId), catalogId ? 'catalog' : 'attached', String(catalogId || a.id)]), summary: a.summary,
-      photos: Array.isArray(a.photos) ? a.photos : [], description: a.description || '', instructions: a.instructions || '', reason: catalog ? a.why || '' : a.reason || '', sourceUrl: a.sourceUrl || '',
-      expirationDate: a.expirationDate || null, status: catalog ? null : a.status || null };
+      photos: Array.isArray(a.photos) ? a.photos : [], description: text(a.description), instructions: text(a.instructions),
+      reason: text(catalog ? a.why : a.reason), sourceUrl: text(a.sourceUrl),
+      expirationDate: Number.isFinite(Date.parse(text(a.expirationDate))) ? a.expirationDate : null, status: catalog ? null : text(a.status) || null };
   }).filter(a => { if (seen.has(a.key)) return false; seen.add(a.key); return true; });
 }
 

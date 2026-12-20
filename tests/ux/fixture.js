@@ -40,14 +40,20 @@ export const test = base.extend({
       export const API_BASE_URL='https://api.test';
       export async function apiHeaders(headers={}) { return headers; }
       export async function getSuggestions(){await wait();if(window.__ux.listFail)throw Error('List unavailable');return window.__ux.empty?[]:(window.__ux.items || items);}
-      export async function getSuggestionById(id){await wait();const item=items.find(x=>x.id===id);if(!item)throw Error('Suggestion not found');return {...item,...(window.__ux.author ? {author:window.__ux.author}:{}),content:{...item.content,...(window.__ux.summaries?.[id] ? {summary:window.__ux.summaries[id]}:{}),...(window.__ux.photos ? {photos:window.__ux.photos}:{}),...(window.__ux.details !== undefined ? {details:window.__ux.details}:{})}};}
+      export async function getSuggestionById(id){await wait();const item=items.find(x=>x.id===id);if(window.__ux.detailFail || !item)throw Error('Suggestion not found');return {...item,...(window.__ux.author ? {author:window.__ux.author}:{}),content:{...item.content,...(window.__ux.summaries?.[id] ? {summary:window.__ux.summaries[id]}:{}),...(window.__ux.photos ? {photos:window.__ux.photos}:{}),...(window.__ux.details !== undefined ? {details:window.__ux.details}:{})}};}
       export async function getSuggestionRepresentatives(){return window.__ux.representatives || [];}
       export async function getSuggestionBoundaries(){return window.__ux.boundaries || [];}
       export async function getSuggestionRecommendedActions(){await wait();if(window.__ux.actionsFail)throw Error("Unable to load actions");return window.__ux.actions || [];}
-      export async function matchSuggestionRecommendations(){window.__ux.matches=(window.__ux.matches||0)+1;await wait();if(window.__ux.matchFail)throw Error("Matching failed");return window.__ux.generated || [];}
+      export async function matchSuggestionRecommendations(){
+        window.__ux.matches = (window.__ux.matches || 0) + 1;
+        await wait();
+        window.__ux.matchResponses = (window.__ux.matchResponses || 0) + 1;
+        if(window.__ux.matchFail)throw Error("Matching failed");
+        return window.__ux.generated || [];
+      }
       export async function requestPhotoUploadUrl(){return {uploadUrl:'https://uploads.test/photo',publicUrl:${JSON.stringify(photo)}};}
       export async function uploadPhotoBinary(){await wait();if(window.__ux.uploadFail)throw Error('Test upload failure');}
-      export async function createSuggestion(payload){await wait();window.__ux.submits++;if(window.__ux.fail)throw Error('Test submission failure');window.__submittedPayload=payload;return items[0];}
+      export async function createSuggestion(payload){await wait();window.__ux.submits++;if(window.__ux.unconfirmed)throw Object.assign(Error('Confirmation lost'),{outcomeUnknown:true});if(window.__ux.fail)throw Error('Test submission failure');window.__submittedPayload=payload;return items[0];}
       export async function fixGrammarAndSpelling(text){return text;}
       export async function improveClarityAndStructure(text){return text;}
       export async function generateSuggestionSummary(){return 'Improve the crossing';}

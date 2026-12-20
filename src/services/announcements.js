@@ -5,6 +5,19 @@ export const WELCOME_SESSION_KEY = 'improvement_map_welcome_session_v1';
 export const announcementRequest = ref(null);
 export function openAnnouncement(screen) { announcementRequest.value = { screen, nonce: Date.now() }; }
 
+export function createBrowserAnnouncementStore() {
+  const storage = {
+    getItem: key => globalThis.localStorage.getItem(key),
+    setItem: (key, value) => globalThis.localStorage.setItem(key, value),
+  };
+  const session = {
+    getItem: key => globalThis.sessionStorage.getItem(key),
+    setItem: (key, value) => globalThis.sessionStorage.setItem(key, value),
+    removeItem: key => globalThis.sessionStorage.removeItem(key),
+  };
+  return createAnnouncementStore(storage, session);
+}
+
 export function createAnnouncementStore(storage, session) {
   let memory = { version: 1, skipWelcome: false, acknowledged: null, initialized: false };
   let sessionSeen = false;
@@ -25,6 +38,8 @@ export function createAnnouncementStore(storage, session) {
   }
   function write(change) {
     memory = { ...read(), ...change };
+    // A failed read could hide newer settings. Keep changes in memory until reload.
+    if (storageFailed) return;
     try { storage.setItem(ANNOUNCEMENT_KEY, JSON.stringify(memory)); }
     catch { storageFailed = true; notice.value = 'Preferences cannot be remembered in this browser. You can still use the app.'; }
   }

@@ -7,7 +7,11 @@ test('empty, denied location, unavailable detail and enlarged text', async ({ pa
   await page.goto('/?view=list');
   await expect(page.getByRole('heading', { name: 'No ideas yet' })).toBeVisible();
   await check('browse-empty');
-  await page.getByRole('button', { name: 'Nearest to me' }).click();
+  await page.getByRole('tab', { name: 'Nearby' }).click();
+  const panel = page.getByRole('tabpanel');
+  const tabs = page.getByRole('tab');
+  for (const tab of await tabs.all()) await expect(tab).toHaveAttribute('aria-controls', await panel.getAttribute('id'));
+  await expect(panel).toHaveAttribute('aria-labelledby', await page.getByRole('tab', { selected: true }).getAttribute('id'));
   await check('location-denied');
   await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
   await check('enlarged-text');

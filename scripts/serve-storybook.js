@@ -14,5 +14,5 @@ createServer(async (request, response) => {
     const target = (await stat(file)).isDirectory() ? path.join(file, 'index.html') : file;
     response.writeHead(200, { 'Content-Type': types[path.extname(target)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     response.end(await readFile(target));
-  } catch { response.writeHead(404).end(); }
+  } catch { response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Not found'); }
 }).listen(Number(values.port), '127.0.0.1', () => console.log(`Storybook: http://127.0.0.1:${values.port}${prefix}`));

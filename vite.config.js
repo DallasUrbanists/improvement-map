@@ -1,40 +1,40 @@
 import { defineConfig, loadEnv } from 'vite';
 import vue from '@vitejs/plugin-vue';
-import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import path from 'path';
 import fs from 'fs';
-import { validateManifest } from './src/services/releaseVersions.js';
 import { stagingBuildPlugin } from './scripts/staging-build.js';
 import { localDevelopmentPlugin } from './scripts/local-development/vite-plugin.js';
-
-function releaseManifestPlugin() {
-  return {
-    name: 'release-manifest',
-    resolveId(id) { if (id === 'virtual:release-manifest') return '\0virtual:release-manifest'; },
-    load(id) {
-      if (id !== '\0virtual:release-manifest') return;
-      const appVersion = JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
-      const manifest = process.env.RELEASE_MANIFEST
-        ? validateManifest(JSON.parse(fs.readFileSync(process.env.RELEASE_MANIFEST, 'utf8')))
-        : { schemaVersion: 1, appVersion, buildCommit: 'local', releases: [] };
-      if (manifest.appVersion !== appVersion) throw Error('Release manifest does not match package version');
-      return `export default ${JSON.stringify(manifest)}`;
-    },
-  };
-}
+import { designTokensPlugin } from './scripts/design-tokens-vite-plugin.js';
+import { releaseManifestPlugin } from './scripts/release-manifest-vite-plugin.js';
 
 // Generate 404.html for GitHub Pages SPA routing fallback
 function spa404Plugin() {
+  let outDir;
   return {
     name: 'spa-404-plugin',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
     closeBundle() {
-      const outDir = path.resolve(__dirname, 'dist');
       const indexPath = path.join(outDir, 'index.html');
       const notFoundPath = path.join(outDir, '404.html');
       if (fs.existsSync(indexPath)) {
         fs.copyFileSync(indexPath, notFoundPath);
       }
+    },
+  };
+}
+
+// Record the hashed gallery chunks without importing or parsing their 3 MB of
+// example data. A missing fixture must never prevent the app worker installing.
+function diagramAssetsPlugin() {
+  return {
+    name: 'offline-diagram-assets',
+    apply: 'build',
+    transformIndexHtml(_html, { bundle }) {
+      const assets = Object.keys(bundle).filter(file => /^assets\/diagram-[\w-]+\.js$/.test(file));
+      return [{ tag: 'meta', attrs: { name: 'offline-diagram-assets', content: assets.join(' ') } }];
     },
   };
 }
@@ -63,8 +63,9 @@ export default defineConfig(({ mode }) => ({
     ...(mode === 'sandbox' ? [localDevelopmentPlugin()] : []),
     releaseManifestPlugin(),
     vue(),
-    tailwindcss(),
+    designTokensPlugin(),
     spa404Plugin(),
+    diagramAssetsPlugin(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'favicon.ico', 'robots.txt', 'apple-touch-icon.png', 'icons/*.png'],
@@ -97,7 +98,8 @@ export default defineConfig(({ mode }) => ({
         ]
       },
       workbox: {
-        globIgnores: ['**/storybook/**', '**/build-info.json'],
+        globPatterns: ['**/*.{js,css,html,woff2}', '45degreee_fabric.webp', '5-dots.png', '**/arrow-left-edge.svg'],
+        globIgnores: ['**/storybook/**', '**/build-info.json', '**/assets/diagram-*.js'],
         navigateFallbackDenylist: [/\/storybook(?:\/|$)/, /\/build-info\.json$/],
         runtimeCaching: [
           {
@@ -109,25 +111,17 @@ export default defineConfig(({ mode }) => ({
             handler: 'NetworkOnly',
           },
           {
-            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && /\/assets\/diagram-[\w-]+\.js$/.test(url.pathname),
             handler: 'CacheFirst',
             options: {
-              cacheName: 'google-fonts-stylesheets',
-              expiration: {
-                maxEntries: 10,
-                maxAgeSeconds: 60 * 60 * 24 * 365,
-              },
-            },
-          },
-          {
-            urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'google-fonts-webfonts',
-              expiration: {
-                maxEntries: 30,
-                maxAgeSeconds: 60 * 60 * 24 * 365,
-              },
+              cacheName: 'diagram-fixtures-v1',
+              expiration: { maxEntries: 10 },
+              // Static hosting can rewrite a missing chunk to index.html (200).
+              // Reject that fallback so a later download can repair the cache.
+              plugins: [{
+                cacheWillUpdate: ({ response }) =>
+                  response.status === 200 && /^(application|text)\/javascript\b/i.test(response.headers.get('content-type')) ? response : null,
+              }],
             },
           },
           {
@@ -143,7 +137,9 @@ export default defineConfig(({ mode }) => ({
             },
           },
           {
-            urlPattern: /^https?:\/\/.*\/api\/public-improvements\/suggestions.*/i,
+            // The app labels cached lists/details and exposes retry. Workbox
+            // must not silently present a stale response as a successful HTTP read.
+            urlPattern: /^https?:\/\/[^?#]+\/api\/public-improvements\/suggestions\/[^/?#]+\/[^/?#]+/i,
             handler: 'NetworkFirst',
             options: {
               cacheName: 'api-suggestions-cache',

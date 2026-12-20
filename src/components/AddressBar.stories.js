@@ -8,7 +8,7 @@ const results = [
 ];
 
 export default {
-  title: 'FORM/Address Bar',
+  title: 'Components/Forms/AddressBar',
   component: AddressBar,
   args: {
     mode: 'browsing',
@@ -20,6 +20,7 @@ export default {
     onUpdateAddress: fn(),
     onMenuClick: fn(),
     onSelectResult: fn(),
+    onSearch: fn(),
   },
   argTypes: {
     mode: { control: 'inline-radio', options: ['browsing', 'searching', 'viewing'], description: 'Browsing becomes searching when the address field receives focus.' },
@@ -31,6 +32,7 @@ export default {
     onUpdateAddress: { table: { disable: true } },
     onMenuClick: { table: { disable: true } },
     onSelectResult: { table: { disable: true } },
+    onSearch: { table: { disable: true }, description: 'Runs the current query on Enter or Search.' },
   },
   parameters: {
     layout: 'fullscreen',
@@ -58,6 +60,7 @@ export default {
     await expect(canvasElement.querySelectorAll('.address-bar')).toHaveLength(1);
     await expect(bar).toHaveAttribute('data-mode', args.mode);
     await expect(input).toHaveValue(args.modelValue);
+    await expect(input).toHaveAccessibleName(args.mode === 'viewing' ? 'Current address' : args.searchLabel || args.placeholder);
     await userEvent.click(menuButton);
     await expect(args.onMenuClick).toHaveBeenCalledTimes(1);
 
@@ -75,11 +78,19 @@ export default {
         await expect(canvas.getAllByRole('listitem')).toHaveLength(results.length);
         await expect(canvas.getByText('Pegasus City Brewery')).toBeVisible();
         await expect(canvas.getByText('1508 Commerce St, Dallas, TX 75201')).toBeVisible();
-        const lastRow = canvasElement.querySelector('.address-bar__results .row-item:last-child');
+  const lastRow = canvasElement.querySelector('.address-bar__results .content-row:last-child');
         await expect(getComputedStyle(lastRow).borderBottomWidth).toBe('0px');
         await expect(getComputedStyle(lastRow, '::after').display).toBe('none');
-        await userEvent.click(canvas.getByRole('button', { name: 'Go to Pegasus City Brewery' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Search' }));
+        await expect(args.onSearch).toHaveBeenCalledTimes(1);
+        await expect(input).toHaveFocus();
+        await userEvent.keyboard('{ArrowDown}');
+        await expect(canvas.getByRole('button', { name: 'Go to Pegasus City Brewery' })).toHaveFocus();
+        await userEvent.keyboard('{Enter}');
         await expect(args.onSelectResult).toHaveBeenCalledWith(results[0]);
+        await userEvent.keyboard('{Escape}');
+        await expect(input).toHaveFocus();
+        await expect(canvas.queryByRole('list', { name: 'Address search results' })).toBeNull();
       } else {
         await expect(canvas.queryByRole('list', { name: 'Address search results' })).toBeNull();
       }
@@ -96,5 +107,8 @@ export default {
 
 export const Browsing = { args: { mode: 'browsing' } };
 export const Searching = { args: { mode: 'searching', modelValue: 'Pegasus' } };
-export const SearchingEmpty = { name: 'Searching (Empty Query)', args: { mode: 'searching', modelValue: '' } };
+export const SearchingEmpty = {
+  name: 'Searching (Empty Query)',
+  args: { mode: 'searching', modelValue: '', placeholder: 'Search address', searchLabel: 'Search address or neighborhood' },
+};
 export const Viewing = { args: { mode: 'viewing' } };

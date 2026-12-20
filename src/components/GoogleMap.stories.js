@@ -2,7 +2,7 @@ import { expect, within, waitFor } from 'storybook/test';
 import GoogleMap from './GoogleMap.vue';
 
 export default {
-  title: 'EMBEDDABLES/Google Map',
+  title: 'Components/Maps/GoogleMap',
   component: GoogleMap,
   args: {
     style: 'road',

@@ -1,3 +1,5 @@
+import { validateCenter } from './coordinates.js';
+export { parseCoordinateString } from './coordinates.js';
 import { STREET_LABEL_TARGET } from './diagramSettings.js';
 
 // Vite proxies this path in development to avoid browser CORS restrictions.
@@ -8,23 +10,6 @@ const METERS_PER_DEGREE = 111195;
 const MAX_HALF_EXTENT = 3000;
 const ATTRIBUTION = '© OpenStreetMap contributors';
 const EXCLUDED_STREETS = new Set(['service', 'cycleway', 'path', 'footway', 'bridleway', 'track', 'steps']);
-
-export function parseCoordinateString(input) {
-  const decimal = '[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)';
-  if (typeof input !== 'string' || !new RegExp(`^\\s*(${decimal})\\s*,\\s*(${decimal})\\s*$`).test(input)) {
-    throw new Error('Enter exactly two decimal numbers separated by a comma: latitude, longitude.');
-  }
-  const [lat, lon] = input.split(',').map(Number);
-  validateCenter({ lat, lon });
-  return { lat, lon };
-}
-
-function validateCenter(center) {
-  if (!center || !Number.isFinite(center.lat) || !Number.isFinite(center.lon)
-    || Math.abs(center.lat) > 90 || Math.abs(center.lon) > 180) {
-    throw new Error('Latitude must be between -90 and 90; longitude between -180 and 180.');
-  }
-}
 
 function boundingBoxes(center, halfExtent) {
   const latitudeDelta = halfExtent / METERS_PER_DEGREE;
@@ -190,7 +175,7 @@ function boundaryFrom(payload, center, provenance) {
  * round, five rounds maximum, 400 m initial / 3 km maximum square half-width.
  * Keep supplying the existing local railCatalog to generateLocationDiagram.
  */
-export async function fetchLocationData(center, { signal, onProgress, fetchImpl = fetch } = {}) {
+export async function fetchLocationData(center, { signal, onProgress, fetchImpl = fetch, requestTimeoutMs = 25000 } = {}) {
   validateCenter(center);
   center = { lat: center.lat, lon: center.lon };
   const controller = new AbortController();
@@ -216,7 +201,7 @@ export async function fetchLocationData(center, { signal, onProgress, fetchImpl 
         const requestController = new AbortController();
         const relay = () => requestController.abort(controller.signal.reason);
         controller.signal.addEventListener('abort', relay, { once: true });
-        const timer = setTimeout(() => requestController.abort(new DOMException('Overpass request timed out.', 'TimeoutError')), 25000);
+        const timer = setTimeout(() => requestController.abort(new DOMException('Overpass request timed out.', 'TimeoutError')), requestTimeoutMs);
         let removeAbort;
         try {
           const aborted = new Promise((_, reject) => {

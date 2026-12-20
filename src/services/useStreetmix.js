@@ -3,13 +3,22 @@ import { useAuth } from './firebase';
 import { canReplaceStreetmix, readStreetmixOperation, saveStreetmixOperation, safeStreetmixUrl, streetmixPath, streetmixRequest } from './streetmix';
 
 const activeStatuses = ['generating', 'publishing', 'save_pending'];
+
+// A partial OSM response must not strand the selection sheet without usable controls.
+function validateWorkflow(workflow) {
+  if (workflow.status === 'awaiting_selection' && (!workflow.requestId ||
+    !Array.isArray(workflow.candidates) || !workflow.candidates.length ||
+    workflow.candidates.some(candidate => !candidate?.osmWayId))) {
+    throw new Error('Street choices are unavailable.');
+  }
+}
 export function useStreetmix(props, emit, open) {
   const { user, isStaff } = useAuth();
   const saved = ref(null), result = ref(null), workflow = ref(null), pending = ref(null);
   const loading = ref(false), busy = ref(false), error = ref(''), storageNotice = ref(''), etag = ref(null), retryAt = ref(0), now = ref(Date.now());
   let version = 0, controller, timer, clock, attempts = 0, expiredRequest = null;
-  const base = () => streetmixPath(props.suggestion.id);
-  const authorized = computed(() => canReplaceStreetmix(props.suggestion, user.value, isStaff.value));
+  const base = () => streetmixPath(props.idea.id);
+  const authorized = computed(() => canReplaceStreetmix(props.idea, user.value, isStaff.value));
   const regeneration = computed(() => pending.value?.regeneration ?? Boolean(workflow.value && (saved.value || workflow.value.type === 'regenerate' || workflow.value.operation === 'regenerate')));
   const selectionAllowed = computed(() => !regeneration.value || authorized.value);
   const url = computed(() => safeStreetmixUrl(result.value?.streetmixUrl));
@@ -21,7 +30,7 @@ export function useStreetmix(props, emit, open) {
 
   function persist(op) {
     pending.value = op;
-    try { saveStreetmixOperation(props.suggestion.id, op); storageNotice.value = ''; }
+    try { saveStreetmixOperation(props.idea.id, op); storageNotice.value = ''; }
     catch { storageNotice.value = 'Recovery could not be saved on this device. Keep this view open.'; }
   }
   function stop() { clearTimeout(timer); controller?.abort(); version++; }
@@ -45,6 +54,11 @@ export function useStreetmix(props, emit, open) {
     const response = await request(base());
     if (!response) return false;
     if (response.status !== 200) { fail(response); return false; }
+    if (response.body.activeRequest) validateWorkflow(response.body.activeRequest);
+    if (completed && !response.body.streetmix && !response.body.result) {
+      // The write was acknowledged, but the read may still be stale. Reuse its recovery key.
+      throw new Error('The saved design is not available yet.');
+    }
     etag.value = response.etag;
     saved.value = response.body.streetmix;
     result.value = response.body.result;
@@ -62,6 +76,7 @@ export function useStreetmix(props, emit, open) {
     if (!response) return;
     const body = response.body;
     if ((response.status >= 200 && response.status < 300) || ['publication_uncertain', 'save_pending', 'failed', 'expired'].includes(body.status) || (response.status === 409 && body.error === 'STREET_SELECTION_REQUIRED')) {
+      validateWorkflow(body);
       workflow.value = body;
       if (body.status === 'failed' && body.message) error.value = body.message;
       if (pending.value && body.requestId) persist({ ...pending.value, requestId: body.requestId });
@@ -121,7 +136,7 @@ export function useStreetmix(props, emit, open) {
         if (workflow.value && !['expired', 'failed'].includes(workflow.value.status)) return;
         if (!authorized.value) { error.value = 'Only the author or staff can regenerate this design.'; return; }
       }
-      const op = { suggestionId: props.suggestion.id, path: base() + (replace ? '/regenerate' : ''), body: '{}', key: crypto.randomUUID(), regeneration: replace, ...(replace ? { etag: etag.value } : {}) };
+      const op = { suggestionId: props.idea.id, path: base() + (replace ? '/regenerate' : ''), body: '{}', key: crypto.randomUUID(), regeneration: replace, ...(replace ? { etag: etag.value } : {}) };
       workflow.value = { status: 'generating' }; attempts = 0;
       await send(op);
     } catch { if (generation === version) error.value = 'Unable to start Streetmix. Please try again.'; }
@@ -140,13 +155,13 @@ export function useStreetmix(props, emit, open) {
     busy.value = true; error.value = ''; attempts = 0;
     const path = `${base()}/requests/${encodeURIComponent(workflow.value.requestId)}/selection`;
     // A retry of confirmation must never create a new phase key.
-    const op = pending.value?.path === path ? pending.value : { suggestionId: props.suggestion.id, path, body: JSON.stringify({ osmWayId }), key: crypto.randomUUID(), requestId: workflow.value.requestId, regeneration: regeneration.value, etag: pending.value?.etag };
+    const op = pending.value?.path === path ? pending.value : { suggestionId: props.idea.id, path, body: JSON.stringify({ osmWayId }), key: crypto.randomUUID(), requestId: workflow.value.requestId, regeneration: regeneration.value, etag: pending.value?.etag };
     try { await send(op); }
     finally { if (generation === version) busy.value = false; }
   }
-  watch(() => [props.suggestion.id, props.refreshVersion], () => {
+  watch(() => [props.idea.id, props.refreshVersion], () => {
     saved.value = result.value = workflow.value = null; busy.value = false; retryAt.value = 0; expiredRequest = null;
-    pending.value = readStreetmixOperation(props.suggestion.id);
+    pending.value = readStreetmixOperation(props.idea.id);
     load();
   }, { immediate: true });
   watch(open, value => { if (value) { attempts = 0; load(); } else stop(); });

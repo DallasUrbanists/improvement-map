@@ -1,6 +1,6 @@
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import Tray from './Tray.vue';
-import HeaderBar from './HeaderBar.vue';
+import ContentRow from './ContentRow.vue';
 import Toolbar from './Toolbar.vue';
 import ContainedSection from './ContainedSection.vue';
 const isTransparent = level => level === null || level === 'transparent';
@@ -18,7 +18,7 @@ const sharedArgs = {
 };
 
 export default {
-  title: 'CONTAINERS/Tray', component: Tray,
+  title: 'Components/Containers/Tray', component: Tray,
   args: sharedArgs,
   argTypes: {
     surfaceLevel: { control: { type: 'select', labels: { transparent: 'Transparent' } }, options: ['transparent', 0, 1, 2, 3, 4, 5], mapping: { transparent: null }, description: 'Surface background level from 0 (deepest) to 5 (lightest), or transparent.' },
@@ -32,10 +32,10 @@ export default {
   parameters: {
     layout: 'fullscreen',
     controls: { include: ['surfaceLevel', 'open', 'maximize', 'mediumHeight', 'maxHeight', 'canDragClose', 'canDragOpen'] },
-    docs: { story: { inline: false, height: 568 }, description: { component: 'Draft. Full-width panel that slides up from below the viewport and closes by sliding down. It has closed, mediumHeight and maxHeight positions. Drag release snaps to the nearest allowed position; a quick flick moves one position in its direction. maximize selects the maxHeight position. The horizontal handle sits just above the top border; when closed, it remains at the bottom edge only when canDragOpen is enabled. The theme-aware panel uses the shared neutral surface colors and the same dimmed, blurred backdrop as Drawer.' } },
+    docs: { story: { inline: false, height: 568 }, description: { component: 'Draft. Full-width panel that slides up from below the viewport and closes by sliding down. It has closed, mediumHeight and maxHeight positions. Drag release snaps to the nearest allowed position; a quick flick moves one position in its direction. maximize selects the maxHeight position. The horizontal handle sits just above the top border; when closed, it remains at the bottom edge only when canDragOpen is enabled. The theme-aware panel uses the shared neutral surface colors. The exposed element, shell, content and headElement references support coordinated layout; measureContentNow flushes the queued content measurement before the next Vue update.' } },
   },
   render: (args, { globals }) => ({
-    components: { Tray, HeaderBar, Toolbar },
+    components: { Tray, ContentRow, Toolbar },
     setup: () => ({ args, globalTheme: globals.theme }),
     template: '<Tray v-model:open="args.open" v-model:maximize="args.maximize" :surface-level="args.surfaceLevel" :medium-height="args.mediumHeight" :max-height="args.maxHeight" :can-drag-close="args.canDragClose" :can-drag-open="args.canDragOpen" :theme="globalTheme" />',
   }),
@@ -106,10 +106,11 @@ const expectPosition = (canvasElement, position) =>
 
 export const WithHeader = {
   name: 'With Header',
+  tags: ['interaction'],
   render: (args, { globals }) => ({
-    components: { Tray, HeaderBar, ContainedSection },
+    components: { Tray, ContentRow, ContainedSection },
     setup: () => ({ args, globalTheme: globals.theme, sampleParagraph }),
-    template: `<Tray v-model:open="args.open" v-model:maximize="args.maximize" :surface-level="args.surfaceLevel" :medium-height="args.mediumHeight" :max-height="args.maxHeight" :can-drag-close="args.canDragClose" :can-drag-open="args.canDragOpen" :theme="globalTheme"><template #head><HeaderBar label="Tray" :theme="globalTheme" variant="neutral" :buttons="[{ icon: 'xmark', label: 'Close tray' }]" @button-click="args.open = false" /></template><ContainedSection :theme="globalTheme" :padded="true"><p>{{ sampleParagraph }}</p><p>{{ sampleParagraph }}</p><p>{{ sampleParagraph }}</p><p>{{ sampleParagraph }}</p><p>{{ sampleParagraph }}</p><p>{{ sampleParagraph }}</p></ContainedSection></Tray>`,
+    template: `<Tray v-model:open="args.open" v-model:maximize="args.maximize" :surface-level="args.surfaceLevel" :medium-height="args.mediumHeight" :max-height="args.maxHeight" :can-drag-close="args.canDragClose" :can-drag-open="args.canDragOpen" :theme="globalTheme"><template #head><ContentRow as="header" label="Tray" :theme="globalTheme" variant="neutral" :buttons="[{ icon: 'xmark', label: 'Close tray' }]" @button-click="args.open = false" /></template><ContainedSection :theme="globalTheme" :padded="true"><p>{{ sampleParagraph }}</p><p>{{ sampleParagraph }}</p><p>{{ sampleParagraph }}</p><p>{{ sampleParagraph }}</p><p>{{ sampleParagraph }}</p><p>{{ sampleParagraph }}</p></ContainedSection></Tray>`,
   }),
   play: async ({ canvasElement, args }) => {
     const { canvas, tray } = await verifyOpenTray(canvasElement, args);
@@ -127,7 +128,7 @@ export const WithHeader = {
     await expectPosition(canvasElement, 'closed');
     await userEvent.click(canvas.getByRole('button', { name: 'Open tray' }));
     await expectPosition(canvasElement, 'medium');
-    const headerClose = canvasElement.querySelector('.header-bar .square-icon-button');
+    const headerClose = canvasElement.querySelector('.content-row--header .action-button--square-icon');
     await expect(headerClose).toBeTruthy();
     await expect(headerClose).toBeVisible();
     await userEvent.click(headerClose);
@@ -139,6 +140,7 @@ export const WithHeader = {
 
 export const WithToolbar = {
   name: 'With Toolbar',
+  tags: ['interaction'],
   render: (args, { globals }) => ({
     components: { Tray, Toolbar, ContainedSection },
     setup: () => ({ args, globalTheme: globals.theme }),
@@ -199,10 +201,11 @@ export const WithToolbar = {
 
 export const ShortBody = {
   name: 'Short Body',
+  tags: ['interaction'],
   render: (args, { globals }) => ({
-    components: { Tray, HeaderBar, ContainedSection },
+    components: { Tray, ContentRow, ContainedSection },
     setup: () => ({ args, globalTheme: globals.theme }),
-    template: `<Tray v-model:open="args.open" v-model:maximize="args.maximize" :surface-level="args.surfaceLevel" :medium-height="args.mediumHeight" :max-height="args.maxHeight" :can-drag-close="args.canDragClose" :can-drag-open="args.canDragOpen" :theme="globalTheme"><template #head><HeaderBar label="Tray" :theme="globalTheme" variant="neutral" :buttons="[{ icon: 'xmark', label: 'Close tray' }]" @button-click="args.open = false" /></template><ContainedSection :theme="globalTheme" :padded="true"><p>This short paragraph demonstrates a tray body that does not need scrolling.</p></ContainedSection></Tray>`,
+    template: `<Tray v-model:open="args.open" v-model:maximize="args.maximize" :surface-level="args.surfaceLevel" :medium-height="args.mediumHeight" :max-height="args.maxHeight" :can-drag-close="args.canDragClose" :can-drag-open="args.canDragOpen" :theme="globalTheme"><template #head><ContentRow as="header" label="Tray" :theme="globalTheme" variant="neutral" :buttons="[{ icon: 'xmark', label: 'Close tray' }]" @button-click="args.open = false" /></template><ContainedSection :theme="globalTheme" :padded="true"><p>This short paragraph demonstrates a tray body that does not need scrolling.</p></ContainedSection></Tray>`,
   }),
   play: async ({ canvasElement, args }) => {
     const tray = within(canvasElement).getByRole('complementary', { name: 'Tray' });
@@ -210,6 +213,7 @@ export const ShortBody = {
     await waitFor(() => expect(canvasElement.querySelector('.tray-layer')).toHaveAttribute('data-position', 'medium'));
     const body = canvasElement.querySelector('.tray__body');
     await expect(canvasElement.querySelector('.tray-layer')).toHaveAttribute('data-scrollable', 'false');
+    await expect(canvasElement.querySelector('.tray__handle')).toHaveAttribute('aria-expanded', 'true');
     await waitFor(() => expect(body.scrollHeight - body.clientHeight).toBe(0));
     await expect(body).not.toHaveAttribute('tabindex');
     const visibleHeight = canvasElement.ownerDocument.defaultView.innerHeight - tray.getBoundingClientRect().top;
@@ -220,5 +224,20 @@ export const ShortBody = {
     await expect(tray).toHaveAttribute('data-open', 'false');
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open tray' }));
     await waitFor(() => expect(canvasElement.querySelector('.tray-layer')).toHaveAttribute('data-position', 'medium'));
+  },
+};
+
+export const LongBodyPreview = {
+  name: 'Long body preview', tags: ['visual'], render: WithHeader.render,
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole('complementary', { name: 'Tray' })).toBeVisible();
+    await waitFor(() => expect(canvasElement.querySelector('.tray-layer')).toHaveAttribute('data-scrollable', 'true'));
+  },
+};
+export const ShortBodyPreview = {
+  name: 'Short body preview', tags: ['visual'], render: ShortBody.render,
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole('complementary', { name: 'Tray' })).toBeVisible();
+    await waitFor(() => expect(canvasElement.querySelector('.tray-layer')).toHaveAttribute('data-scrollable', 'false'));
   },
 };

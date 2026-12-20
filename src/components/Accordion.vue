@@ -1,9 +1,10 @@
 <template>
   <div class="accordion" :data-locked="locked" :data-open="open" :data-surface-level="surfaceLevel === null ? 'transparent' : surfaceLevel" :style="accordionStyle" @click="toggleFromHeader">
     <div class="accordion__header-row">
-      <SquareIconButton
+      <ActionButton
         class="accordion__toggle"
         :class="{ 'accordion__toggle--locked': locked, 'accordion__toggle--open': open }"
+        presentation="square-icon"
         layout="tight"
         :theme="theme"
         :surface-level="surfaceLevel"
@@ -14,8 +15,9 @@
         :aria-disabled="locked"
         @click="toggle"
       />
-      <HeaderBar
+      <ContentRow
         class="accordion__header"
+        as="header"
         :theme="theme"
         :surface-level="surfaceLevel"
         :variant="header.variant || 'neutral'"
@@ -24,9 +26,10 @@
         :buttons="header.buttons || []"
         @button-click="$emit('header-button-click', $event)"
       />
-      <TextButton
+      <ActionButton
         v-if="headerTextButton"
         class="accordion__text-button"
+        presentation="text"
         layout="tight"
         :theme="theme"
         :surface-level="surfaceLevel"
@@ -53,10 +56,9 @@
 
 <script setup>
 import { computed } from 'vue';
+import ActionButton from './ActionButton.vue';
 import ContainedSection from './ContainedSection.vue';
-import HeaderBar from './HeaderBar.vue';
-import SquareIconButton from './SquareIconButton.vue';
-import TextButton from './TextButton.vue';
+import ContentRow from './ContentRow.vue';
 import { textColors } from '../design/textColors.js';
 import { buttonColors } from '../design/buttonColors.js';
 
@@ -165,7 +167,7 @@ function toggleFromHeader(event) {
   min-height: 49px;
 }
 .accordion__header { flex: 1 1 auto; min-width: 0; cursor: pointer; }
-.accordion__header :deep(.header-bar__text) { padding-left: 0; }
+.accordion__header :deep(.content-row__leading) { padding-left: 0; }
 .accordion__toggle {
     min-width: 34px;
     flex: 0 0 34px;
@@ -178,10 +180,11 @@ function toggleFromHeader(event) {
 .accordion__toggle :deep(i) { transform: rotate(0deg); transition: transform 180ms ease; }
 .accordion__toggle--open :deep(i) { transform: rotate(90deg); }
 .accordion__header { border-bottom: 0; }
-.accordion__header.header-bar { background: transparent; }
+.accordion__header::after { display: none; }
+.accordion__header.content-row--header { background: transparent; }
 .accordion__toggle--locked :deep(i) { color: var(--accordion-muted-caret); }
 .accordion__text-button { flex: 0 0 auto; }
-.accordion__text-button.text-button[data-layout="tight"] { height: 49px; min-height: 49px; border-right: none;}
+.accordion__text-button.action-button[data-layout="tight"] { height: 49px; min-height: 49px; border-right: none;}
 .accordion[data-locked="true"] :deep(.contained-section) { background: transparent; }
 .accordion-section-enter-active, .accordion-section-leave-active { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {

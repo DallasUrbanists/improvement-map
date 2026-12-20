@@ -3,6 +3,7 @@
     <TransitionGroup appear class="toast-notification-stack" name="toast-slide" tag="div" aria-live="polite">
       <div v-for="toast in visibleToasts" :key="toast.id" class="toast-notification" role="status" :data-theme="theme" :style="colors"
         @pointerdown="startSwipe(toast.id, $event)" @pointerup="endSwipe(toast.id, $event)" @pointercancel="cancelSwipe">
+        <ToastNotice inline presentation="notification" :announce="false">
         <span class="toast-notification__message">{{ toast.message }}</span>
         <div class="toast-notification__actions">
           <template v-for="(button, index) in toast.buttons" :key="`${button.label}-${index}`">
@@ -11,6 +12,7 @@
           </template>
           <button type="button" class="toast-notification__link toast-notification__dismiss" :aria-label="`Dismiss ${toast.message}`" @click="dismiss(toast.id)">Dismiss</button>
         </div>
+        </ToastNotice>
       </div>
     </TransitionGroup>
   </Teleport>
@@ -19,6 +21,7 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { buttonColors } from '../design/buttonColors.js';
+import ToastNotice from './ToastNotice.vue';
 
 /** Fixed, swipe-dismissible level-5 notifications. Extra buttons are links or callback actions. */
 const props = defineProps({
@@ -79,19 +82,6 @@ onBeforeUnmount(() => { for (const timer of timers.values()) clearTimeout(timer)
   pointer-events: none;
 }
 .toast-notification {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px;
-  background: var(--toast-background);
-  color: var(--toast-foreground);
-  border: 1px solid var(--toast-border);
-  border-radius: 8px;
-  box-shadow: 0 3px 12px #00000040;
-  font-size: 1rem;
-  font-weight: 400;
-  text-align: left;
   touch-action: none;
   pointer-events: auto;
 }

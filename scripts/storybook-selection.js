@@ -19,7 +19,7 @@ export function selectStories(changedPaths, root = process.cwd()) {
   const all = reason => ({ files: stories, all: true, reasons: [reason] });
   if (changedPaths === null) return all('Full, scheduled, release, or unavailable diff');
   const changed = changedPaths.map(normalize);
-  if (changed.some(file => /^(?:\.storybook\/|dev\/|public\/|package(?:-lock)?\.json$|vite.*config\.js$|vitest.*config\.js$|playwright\.storybook|scripts\/(?:local-development\/|playwright-task\.js$|storybook|serve-storybook|build-pages)|tests\/storybook\/|\.github\/workflows\/|Dockerfile$|compose\.yaml$|\.dockerignore$)/.test(file) || file === 'src/style.css' || file === 'src/presentation.css' || file === 'index.html')) return all('Shared styles, assets, dependencies, or tooling changed');
+  if (changed.some(file => /^(?:\.storybook\/|dev\/|public\/|stories\/support\/|src\/design\/(?:tokens\.(?:js|css)|principalColors\.js|surfaceColors\.js|buttonColors\.js|textColors\.js|colorMath\.js)$|package(?:-lock)?\.json$|vite.*config\.js$|vitest.*config\.js$|playwright\.storybook|scripts\/(?:local-development\/|playwright-task\.js$|storybook|serve-storybook|build-pages|design-tokens|release-manifest-vite-plugin)|tests\/storybook\/|\.github\/workflows\/|Dockerfile$|compose\.yaml$|\.dockerignore$)/.test(file) || file === 'src/style.css' || file === 'src/presentation.css' || file === 'index.html')) return all('Shared styles, tokens, fixtures, assets, dependencies, or tooling changed');
   const selected = new Set();
   let uncertain = false;
   for (const story of stories) {

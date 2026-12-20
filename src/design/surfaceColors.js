@@ -1,16 +1,14 @@
 import { principalHues } from './principalColors.js';
 import { colorAtHueSaturationLuminance, luminance } from './colorMath.js';
+import { designTokens } from './tokens.js';
 
-const lightNeutral = ['#d1d1d1', '#d7d7d7', '#dddddd', '#e2e2e2', '#e8e8e8', '#eeeeee'];
-const darkNeutral = Array.from({ length: 6 }, (_, level) => {
-  const gray = Math.round(0x33 + ((0x76 - 0x33) * level) / 5);
-  return `#${gray.toString(16).padStart(2, '0').repeat(3)}`;
-});
+const lightNeutral = designTokens.colors.surfaces.neutral.light;
+const darkNeutral = designTokens.colors.surfaces.neutral.dark;
 
 function activeSurfaceColors(theme, neutralLevels) {
   return Object.fromEntries(neutralLevels.map((neutral, level) => [
     `level${level}`,
-    colorAtHueSaturationLuminance(principalHues.primary, luminance(neutral), 1),
+    colorAtHueSaturationLuminance(principalHues.primary, luminance(neutral), designTokens.colors.surfaces.active.saturation),
   ]));
 }
 

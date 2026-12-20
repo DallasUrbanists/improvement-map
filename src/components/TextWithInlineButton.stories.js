@@ -1,10 +1,10 @@
-import { expect, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import TextWithInlineButton from './TextWithInlineButton.vue';
 
 const icons = ['none', 'bars', 'layer-group', 'plus', 'xmark', 'magnifying-glass', 'location-crosshairs', 'bookmark', 'arrow-left', 'arrow-right'];
 
 export default {
-  title: 'FORM/Text With Inline Button',
+  title: 'Components/Forms/TextWithInlineButton',
   component: TextWithInlineButton,
   args: {
     variant: 'neutral',
@@ -13,9 +13,11 @@ export default {
     buttonIcon: 'magnifying-glass',
     buttonText: '',
     buttonLabel: 'Search',
+    onAction: fn(),
     layout: 'floating',
   },
   argTypes: {
+    onAction: { table: { disable: true }, description: 'Emitted when the joined action is activated.' },
     variant: { control: 'inline-radio', options: ['neutral', 'primary', 'secondary'] },
     placeholder: { control: 'text', description: 'Optional empty-state hint inside the input.' },
     icon: { control: 'select', options: icons, mapping: { none: '' }, description: 'Optional decorative icon inside the input.' },
@@ -36,7 +38,7 @@ export default {
   }),
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('textbox', { name: args.placeholder || '' });
+    const input = canvas.getByRole('textbox', { name: args.inputLabel || args.placeholder || '' });
     const button = args.buttonText
       ? canvas.getByRole('button', { name: args.buttonText })
       : canvas.getByRole('button', { name: args.buttonLabel || args.buttonIcon });
@@ -48,14 +50,16 @@ export default {
     expect(inputRect.right).toBeCloseTo(buttonRect.left, 0);
     expect(inputRect.width + buttonRect.width).toBeCloseTo(input.parentElement.getBoundingClientRect().width, 0);
     expect(input.parentElement).toHaveAttribute('data-layout', args.layout);
-    expect(button.classList.contains('square-icon-button')).toBe(!args.buttonText);
-    expect(button.classList.contains('text-button')).toBe(Boolean(args.buttonText));
+    expect(button.classList.contains('action-button--square-icon')).toBe(!args.buttonText);
+    expect(button.classList.contains('action-button--text')).toBe(Boolean(args.buttonText));
+    await userEvent.click(button);
+    await expect(args.onAction).toHaveBeenCalledTimes(1);
   },
 };
 
 export const FloatingWithSquareIconButton = {
   name: 'Floating w/ Square Icon Button',
-  args: { layout: 'floating', buttonIcon: 'magnifying-glass', buttonText: '', buttonLabel: 'Search' },
+  args: { layout: 'floating', inputLabel: 'Search ideas by keyword', buttonIcon: 'magnifying-glass', buttonText: '', buttonLabel: 'Search' },
 };
 export const TightWithSquareIconButton = {
   name: 'Tight w/ Square Icon Button',

@@ -37,15 +37,14 @@
 <script setup>
 import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { useRoute } from 'vue-router';
-import { announcementRequest, createAnnouncementStore, ANNOUNCEMENT_KEY } from '../services/announcements';
+import { announcementRequest, createBrowserAnnouncementStore, ANNOUNCEMENT_KEY } from '../services/announcements';
 import { compareVersions } from '../services/releaseVersions';
 import { releases, renderReleaseNotes } from '../services/releases';
 import FloatingModal from './FloatingModal.vue';
 import { isDark } from '../services/theme';
 const props = defineProps({ isSubmitting: Boolean });
 const route = useRoute();
-// Access storage inside the adapter so even property-access SecurityErrors fall back safely.
-const store = createAnnouncementStore({ getItem: key => localStorage.getItem(key), setItem: (key, value) => localStorage.setItem(key, value) }, { getItem: key => sessionStorage.getItem(key), setItem: (key, value) => sessionStorage.setItem(key, value), removeItem: key => sessionStorage.removeItem(key) });
+const store = createBrowserAnnouncementStore();
 const dialog = ref(null), modalOpen = ref(false), screen = ref('welcome'), displayed = ref([]), skipWelcome = ref(false);
 const announcementLabel = computed(() => screen.value === 'welcome' ? 'Welcome guide' : "What's new");
 let observer, timer, previousFocus, pendingManual = null, closingWithoutAcknowledgement = false, mounted = false;

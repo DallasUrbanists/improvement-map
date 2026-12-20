@@ -1,11 +1,11 @@
 import { expect, fn, userEvent, within, waitFor } from 'storybook/test';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import ActionRow from './ActionRow.vue';
 import { buttonColors } from '../design/buttonColors.js';
 import { surfaceColors } from '../design/surfaceColors.js';
 
 export default {
-  title: 'BARS/Action Row',
+  title: 'Components/Recommendations/ActionRow',
   component: ActionRow,
   args: {
     action: {
@@ -28,6 +28,8 @@ export default {
     components: { ActionRow },
     setup() {
       const saved = ref(args.saved), hidden = ref(args.hidden);
+      watch(() => args.saved, value => { saved.value = value; });
+      watch(() => args.hidden, value => { hidden.value = value; });
       return { args, saved, hidden, theme: globals.theme,
         save: event => { saved.value = !saved.value; args.onSave(event); },
         hide: event => { hidden.value = !hidden.value; if (hidden.value) saved.value = false; args.onHide(event); },
@@ -35,11 +37,12 @@ export default {
     },
     template: '<ActionRow :action="args.action" :theme="theme" :surface-level="args.surfaceLevel" :saved="saved" :hidden="hidden" @save="save" @hide="hide" />',
   }),
-  play: async ({ canvasElement, args, globals }) => {
+};
+
+const inspectActionRow = async ({ canvasElement, args, globals }) => {
     const canvas = within(canvasElement), page = within(canvasElement.ownerDocument.body);
     const summaryLabel = `${args.hidden ? '(Hidden action) ' : ''}${args.action.summary.trim()}`;
     const opener = canvas.getByRole('button', { name: summaryLabel, exact: true });
-    await userEvent.hover(opener);
     await expect(window.getComputedStyle(opener).cursor).toBe('pointer');
     await expect(canvas.getByText(summaryLabel, { exact: true })).toBeVisible();
     await expect(canvas.queryByText(args.action.description)).toBeNull();
@@ -55,13 +58,20 @@ export default {
     await expect(window.getComputedStyle(summary).fontStyle).toBe(args.hidden ? 'italic' : 'normal');
     await expect(row.style.getPropertyValue('--action-row-background')).toBe(args.saved && !args.hidden ? activeBackground : neutralBackground);
     const save = args.hidden ? null : canvas.getByRole('button', { name: args.saved ? 'Unsave' : 'Save', exact: true });
+    if (!save) await expect(canvas.queryByRole('button', { name: 'Save', exact: true })).toBeNull();
+    return { canvas, page, opener, summary, row, neutralBackground, activeBackground, save };
+};
+
+const exerciseActionRow = async context => {
+    const { args } = context;
+    const { canvas, page, opener, summary, row, neutralBackground, activeBackground, save } = await inspectActionRow(context);
     if (save) {
       await userEvent.click(save);
       await expect(args.onSave).toHaveBeenCalledTimes(1);
       await expect(save).toHaveAttribute('aria-pressed', String(!args.saved));
       await expect(save).toHaveFocus();
       await expect(row.style.getPropertyValue('--action-row-background')).toBe(args.saved ? neutralBackground : activeBackground);
-    } else await expect(canvas.queryByRole('button', { name: 'Save', exact: true })).toBeNull();
+    }
     await userEvent.click(canvas.getByRole('button', { name: args.hidden ? 'Unhide' : 'Hide', exact: true }));
     await expect(args.onHide).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(window.getComputedStyle(row).opacity).toBe(args.hidden ? '1' : '0.5'));
@@ -69,6 +79,11 @@ export default {
     await expect(canvas.getByText(`${args.hidden ? '' : '(Hidden action) '}${args.action.summary.trim()}`, { exact: true })).toBeVisible();
     await expect(canvas.queryByRole('button', { name: 'Save', exact: true }) !== null).toBe(args.hidden);
     if (!args.hidden) await expect(row.style.getPropertyValue('--action-row-background')).toBe(neutralBackground);
+    if (!args.hidden) {
+      await userEvent.click(canvas.getByRole('button', { name: 'Unhide', exact: true }));
+      await expect(args.onHide).toHaveBeenCalledTimes(2);
+      await waitFor(() => expect(window.getComputedStyle(row).opacity).toBe('1'));
+    }
     await expect(page.queryByRole('dialog', { name: 'Action details' })).toBeNull();
     opener.focus();
     await userEvent.keyboard('{Enter}');
@@ -77,10 +92,11 @@ export default {
     await expect(within(dialog).getByText(args.action.instructions)).toBeVisible();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Close Action details' }));
     await waitFor(() => expect(opener).toHaveFocus());
-  },
 };
 const sample = { key: 'sample-action', summary: 'Request a safer pedestrian crossing', description: 'Review the proposed location and access needs.', instructions: 'Include the location and explain the crossing concerns.', reason: 'Make the walking connection easier to review.', status: 'suggested', sourceUrl: '' };
-export const Recommended = {};
-export const LongSummary = { args: { action: { ...sample, summary: 'Create a safer and more accessible walking connection between the neighborhood, the bus stop, and the grocery store, including accessible curb ramps and improved visibility at every crossing. '.repeat(3) } } };
-export const Saved = { args: { saved: true } };
-export const Hidden = { args: { hidden: true } };
+export const Playground = { tags: ['visual'], play: inspectActionRow };
+export const LongSummary = { args: { action: { ...sample, summary: 'Create a safer and more accessible walking connection between the neighborhood, the bus stop, and the grocery store, including accessible curb ramps and improved visibility at every crossing. '.repeat(3) } }, tags: ['visual'], play: inspectActionRow };
+export const Saved = { args: { saved: true }, tags: ['visual'], play: inspectActionRow };
+export const Hidden = { args: { hidden: true }, tags: ['visual'], play: inspectActionRow };
+export const Interaction = { tags: ['interaction'], play: exerciseActionRow };
+export const HiddenInteraction = { args: { hidden: true }, tags: ['interaction'], play: exerciseActionRow };

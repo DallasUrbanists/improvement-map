@@ -52,3 +52,24 @@ test('cancellation never continues into a saved submission', { tag: '@unit' }, a
     onUnavailable: () => { throw Error('Cancellation is not an outage'); },
   })).rejects.toBe(error);
 });
+
+test('a stalled map request is aborted and a late result cannot start an upload', { tag: '@unit' }, async () => {
+  let finish;
+  let request;
+  const stages = [];
+  const result = await createOptionalLocationThumbnail({
+    timeoutMs: 15,
+    acquire: signal => {
+      request = signal;
+      return new Promise(resolve => { finish = resolve; });
+    },
+    render: () => stages.push('render'),
+    upload: () => stages.push('upload'),
+    onUnavailable: error => stages.push(error.name),
+  });
+  expect(result).toBeNull();
+  expect(request.aborted).toBe(true);
+  finish({ data: {} });
+  await Promise.resolve();
+  expect(stages).toEqual(['TimeoutError']);
+});

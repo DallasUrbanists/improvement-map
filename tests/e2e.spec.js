@@ -190,14 +190,15 @@ test('submission uses an AI-generated imperative summary with required limits', 
       step: 4,
       details,
       location: { latitude: 32.7767, longitude: -96.797, address: 'Dallas, TX' },
-      photos: [{ id: 'existing-photo', dataUrl: 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=', caption: 'User photo' }],
+      photos: [{ id: 'existing-photo', dataUrl: 'data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==', caption: 'User photo' }],
       author: { name: 'Test User', email: 'test@example.com' },
     }));
   }, detailsText);
 
   await page.goto('/submit');
   await page.getByRole('button', { name: 'Submit' }).click();
-  // Offline thumbnail generation and photo conversion finish before submission.
+  // The development server skips optional diagrams. tests/submission-build.mjs
+  // verifies the SVG, order and caption in the production build.
   await expect(page.getByRole('heading', { name: 'Submission complete!' })).toBeVisible({ timeout: 15000 });
   await expect.poll(() => summaryRequest).toEqual({
     method: 'POST',
@@ -210,14 +211,12 @@ test('submission uses an AI-generated imperative summary with required limits', 
   });
   expect(suggestionPayload.content.summary).toBe(generatedSummary);
   expect(suggestionPayload.content.details).toBe(detailsText.trim());
-  expect(suggestionPayload.content.photos.map(({ url }) => url)).toEqual([
-    'https://cdn.test/location-diagram.svg',
-    'https://cdn.test/photo-1.webp',
+  expect(suggestionPayload.content.photos).toEqual([
+    expect.objectContaining({ url: 'https://cdn.test/photo-1.webp', caption: 'User photo' }),
   ]);
-  expect(suggestionPayload.content.photos[0].caption).toBe('Location diagram');
-  expect(suggestionPayload.content.photos[1].caption).toBe('User photo');
-  expect(uploadedFiles[0].contentType).toBe('image/svg+xml');
-  expect(uploadedFiles[0].body).toContain('<svg xmlns="http://www.w3.org/2000/svg"');
+  expect(uploadedFiles).toHaveLength(1);
+  expect(uploadedFiles[0].contentType).toBe('image/webp');
+  expect(uploadedFiles[0].body).toMatch(/^RIFF.{4}WEBP/s);
 });
 
 test('submission falls back to a 120-character description slice if summary generation fails', async ({ page }) => {

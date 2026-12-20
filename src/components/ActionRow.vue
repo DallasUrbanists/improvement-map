@@ -10,10 +10,10 @@
     </MapControlButton>
     <DetailSheet v-model="detailsOpen" title="Action details">
       <div class="actions-panel">
-        <h3 class="font-semibold">{{ action.summary }}</h3>
-        <p v-if="action.description" class="whitespace-pre-line">{{ action.description }}</p>
+        <h3 class="action-row-detail-title">{{ action.summary }}</h3>
+        <p v-if="action.description" class="action-row-detail-copy">{{ action.description }}</p>
         <p v-if="action.expirationDate" class="secondary-copy">{{ expired ? 'Expired' : 'Expires' }} {{ expiration }}</p>
-        <p v-if="action.instructions" class="whitespace-pre-line">{{ action.instructions }}</p>
+        <p v-if="action.instructions" class="action-row-detail-copy">{{ action.instructions }}</p>
         <a v-if="source" :href="source" target="_blank" rel="noopener noreferrer" class="action-button action-primary">View source ↗</a>
         <p v-if="action.reason"><strong>Why:</strong> {{ action.reason }}</p>
         <p v-if="action.status">Status: {{ action.status }}</p>
@@ -60,6 +60,8 @@ const expiration = computed(() => new Date(props.action.expirationDate).toLocale
 const source = computed(() => { try { const url = new URL(props.action.sourceUrl); return ['http:', 'https:'].includes(url.protocol) ? url.href : null; } catch { return null; } });
 </script>
 <style scoped>
+.action-row-detail-title { font-weight: 600; }
+.action-row-detail-copy { white-space: pre-line; }
 .action-row {
   position: relative;
   box-sizing: border-box;

@@ -1,0 +1,387 @@
+{
+  "date": "2026-12-20",
+  "environment": "Local production build, synthetic list. Pixel 5 Chromium and iPhone 13 WebKit in light and dark themes. At rest with Newest selected.",
+  "method": "Ratio uses computed text color and the nearest opaque background, where available. For backgrounds with images or gradients, ratio is null. The separate estimate uses the most frequent screenshot pixel in the label bounds. It cannot certify the full background or every interactive state.",
+  "samples": [
+    {
+      "device": "Pixel 5",
+      "theme": "light",
+      "selector": ".new-idea-fab > .action-button__label",
+      "text": "New",
+      "font": "12px",
+      "foreground": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 0)",
+      "ratio": 19.56,
+      "uncertain": [],
+      "dominantPixel": "255,255,0",
+      "dominantPixelEstimate": 19.56
+    },
+    {
+      "device": "Pixel 5",
+      "theme": "light",
+      "selector": ".map-toolbar-list-control > .action-button__label",
+      "text": "List",
+      "font": "12px",
+      "foreground": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 0)",
+      "ratio": 19.56,
+      "uncertain": [],
+      "dominantPixel": "255,255,0",
+      "dominantPixelEstimate": 19.56
+    },
+    {
+      "device": "Pixel 5",
+      "theme": "light",
+      "selector": ".floating-modal__header .content-row__label",
+      "text": "Browse ideas",
+      "font": "16px",
+      "foreground": "rgb(0, 0, 0)",
+      "background": "rgb(215, 215, 215)",
+      "ratio": 14.59,
+      "uncertain": [],
+      "dominantPixel": "215,215,215",
+      "dominantPixelEstimate": 14.59
+    },
+    {
+      "device": "Pixel 5",
+      "theme": "light",
+      "selector": "[role=tab][aria-selected=true] .action-button__label",
+      "text": "Newest",
+      "font": "16px",
+      "foreground": "rgb(0, 0, 0)",
+      "background": "rgb(215, 215, 215)",
+      "ratio": null,
+      "uncertain": [
+        "image"
+      ],
+      "dominantPixel": "217,217,217",
+      "dominantPixelEstimate": 14.88
+    },
+    {
+      "device": "Pixel 5",
+      "theme": "light",
+      "selector": "[role=tab][aria-selected=false] .action-button__label",
+      "text": "Nearby",
+      "font": "16px",
+      "foreground": "rgb(255, 255, 255)",
+      "background": "rgb(215, 215, 215)",
+      "ratio": null,
+      "uncertain": [
+        "image"
+      ],
+      "dominantPixel": "107,107,107",
+      "dominantPixelEstimate": 5.33
+    },
+    {
+      "device": "Pixel 5",
+      "theme": "light",
+      "selector": ".idea-row-copy .idea-address",
+      "text": "Elm St, Dallas",
+      "font": "12px",
+      "foreground": "rgb(0, 0, 0)",
+      "background": "rgb(215, 215, 215)",
+      "ratio": 14.59,
+      "uncertain": [],
+      "dominantPixel": "215,215,215",
+      "dominantPixelEstimate": 14.59
+    },
+    {
+      "device": "Pixel 5",
+      "theme": "light",
+      "selector": ".idea-row-copy .idea-metadata:not(.idea-address)",
+      "text": "Nov 14",
+      "font": "12px",
+      "foreground": "rgb(0, 0, 0)",
+      "background": "rgb(215, 215, 215)",
+      "ratio": 14.59,
+      "uncertain": [],
+      "dominantPixel": "215,215,215",
+      "dominantPixelEstimate": 14.59
+    },
+    {
+      "device": "Pixel 5",
+      "theme": "dark",
+      "selector": ".new-idea-fab > .action-button__label",
+      "text": "New",
+      "font": "12px",
+      "foreground": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 0)",
+      "ratio": 19.56,
+      "uncertain": [],
+      "dominantPixel": "255,255,0",
+      "dominantPixelEstimate": 19.56
+    },
+    {
+      "device": "Pixel 5",
+      "theme": "dark",
+      "selector": ".map-toolbar-list-control > .action-button__label",
+      "text": "List",
+      "font": "12px",
+      "foreground": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 0)",
+      "ratio": 19.56,
+      "uncertain": [],
+      "dominantPixel": "255,255,0",
+      "dominantPixelEstimate": 19.56
+    },
+    {
+      "device": "Pixel 5",
+      "theme": "dark",
+      "selector": ".floating-modal__header .content-row__label",
+      "text": "Browse ideas",
+      "font": "16px",
+      "foreground": "rgb(255, 255, 255)",
+      "background": "rgb(64, 64, 64)",
+      "ratio": 10.37,
+      "uncertain": [],
+      "dominantPixel": "64,64,64",
+      "dominantPixelEstimate": 10.37
+    },
+    {
+      "device": "Pixel 5",
+      "theme": "dark",
+      "selector": "[role=tab][aria-selected=true] .action-button__label",
+      "text": "Newest",
+      "font": "16px",
+      "foreground": "rgb(255, 255, 255)",
+      "background": "rgb(64, 64, 64)",
+      "ratio": null,
+      "uncertain": [
+        "image"
+      ],
+      "dominantPixel": "64,64,64",
+      "dominantPixelEstimate": 10.37
+    },
+    {
+      "device": "Pixel 5",
+      "theme": "dark",
+      "selector": "[role=tab][aria-selected=false] .action-button__label",
+      "text": "Nearby",
+      "font": "16px",
+      "foreground": "rgb(255, 255, 255)",
+      "background": "rgb(64, 64, 64)",
+      "ratio": null,
+      "uncertain": [
+        "image"
+      ],
+      "dominantPixel": "32,32,32",
+      "dominantPixelEstimate": 16.29
+    },
+    {
+      "device": "Pixel 5",
+      "theme": "dark",
+      "selector": ".idea-row-copy .idea-address",
+      "text": "Elm St, Dallas",
+      "font": "12px",
+      "foreground": "rgb(255, 255, 255)",
+      "background": "rgb(64, 64, 64)",
+      "ratio": 10.37,
+      "uncertain": [],
+      "dominantPixel": "64,64,64",
+      "dominantPixelEstimate": 10.37
+    },
+    {
+      "device": "Pixel 5",
+      "theme": "dark",
+      "selector": ".idea-row-copy .idea-metadata:not(.idea-address)",
+      "text": "Nov 14",
+      "font": "12px",
+      "foreground": "rgb(255, 255, 255)",
+      "background": "rgb(64, 64, 64)",
+      "ratio": 10.37,
+      "uncertain": [],
+      "dominantPixel": "64,64,64",
+      "dominantPixelEstimate": 10.37
+    },
+    {
+      "device": "iPhone 13",
+      "theme": "light",
+      "selector": ".new-idea-fab > .action-button__label",
+      "text": "New",
+      "font": "12px",
+      "foreground": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 0)",
+      "ratio": 19.56,
+      "uncertain": [],
+      "dominantPixel": "255,255,0",
+      "dominantPixelEstimate": 19.56
+    },
+    {
+      "device": "iPhone 13",
+      "theme": "light",
+      "selector": ".map-toolbar-list-control > .action-button__label",
+      "text": "List",
+      "font": "12px",
+      "foreground": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 0)",
+      "ratio": 19.56,
+      "uncertain": [],
+      "dominantPixel": "255,255,0",
+      "dominantPixelEstimate": 19.56
+    },
+    {
+      "device": "iPhone 13",
+      "theme": "light",
+      "selector": ".floating-modal__header .content-row__label",
+      "text": "Browse ideas",
+      "font": "16px",
+      "foreground": "rgb(0, 0, 0)",
+      "background": "rgb(215, 215, 215)",
+      "ratio": 14.59,
+      "uncertain": [],
+      "dominantPixel": "215,215,215",
+      "dominantPixelEstimate": 14.59
+    },
+    {
+      "device": "iPhone 13",
+      "theme": "light",
+      "selector": "[role=tab][aria-selected=true] .action-button__label",
+      "text": "Newest",
+      "font": "16px",
+      "foreground": "rgb(0, 0, 0)",
+      "background": "rgb(215, 215, 215)",
+      "ratio": null,
+      "uncertain": [
+        "image"
+      ],
+      "dominantPixel": "218,218,218",
+      "dominantPixelEstimate": 15.02
+    },
+    {
+      "device": "iPhone 13",
+      "theme": "light",
+      "selector": "[role=tab][aria-selected=false] .action-button__label",
+      "text": "Nearby",
+      "font": "16px",
+      "foreground": "rgb(255, 255, 255)",
+      "background": "rgb(215, 215, 215)",
+      "ratio": null,
+      "uncertain": [
+        "image"
+      ],
+      "dominantPixel": "107,107,107",
+      "dominantPixelEstimate": 5.33
+    },
+    {
+      "device": "iPhone 13",
+      "theme": "light",
+      "selector": ".idea-row-copy .idea-address",
+      "text": "Elm St, Dallas",
+      "font": "12px",
+      "foreground": "rgb(0, 0, 0)",
+      "background": "rgb(215, 215, 215)",
+      "ratio": 14.59,
+      "uncertain": [],
+      "dominantPixel": "215,215,215",
+      "dominantPixelEstimate": 14.59
+    },
+    {
+      "device": "iPhone 13",
+      "theme": "light",
+      "selector": ".idea-row-copy .idea-metadata:not(.idea-address)",
+      "text": "Nov 14",
+      "font": "12px",
+      "foreground": "rgb(0, 0, 0)",
+      "background": "rgb(215, 215, 215)",
+      "ratio": 14.59,
+      "uncertain": [],
+      "dominantPixel": "215,215,215",
+      "dominantPixelEstimate": 14.59
+    },
+    {
+      "device": "iPhone 13",
+      "theme": "dark",
+      "selector": ".new-idea-fab > .action-button__label",
+      "text": "New",
+      "font": "12px",
+      "foreground": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 0)",
+      "ratio": 19.56,
+      "uncertain": [],
+      "dominantPixel": "255,255,0",
+      "dominantPixelEstimate": 19.56
+    },
+    {
+      "device": "iPhone 13",
+      "theme": "dark",
+      "selector": ".map-toolbar-list-control > .action-button__label",
+      "text": "List",
+      "font": "12px",
+      "foreground": "rgb(0, 0, 0)",
+      "background": "rgb(255, 255, 0)",
+      "ratio": 19.56,
+      "uncertain": [],
+      "dominantPixel": "255,255,0",
+      "dominantPixelEstimate": 19.56
+    },
+    {
+      "device": "iPhone 13",
+      "theme": "dark",
+      "selector": ".floating-modal__header .content-row__label",
+      "text": "Browse ideas",
+      "font": "16px",
+      "foreground": "rgb(255, 255, 255)",
+      "background": "rgb(64, 64, 64)",
+      "ratio": 10.37,
+      "uncertain": [],
+      "dominantPixel": "64,64,64",
+      "dominantPixelEstimate": 10.37
+    },
+    {
+      "device": "iPhone 13",
+      "theme": "dark",
+      "selector": "[role=tab][aria-selected=true] .action-button__label",
+      "text": "Newest",
+      "font": "16px",
+      "foreground": "rgb(255, 255, 255)",
+      "background": "rgb(64, 64, 64)",
+      "ratio": null,
+      "uncertain": [
+        "image"
+      ],
+      "dominantPixel": "65,65,65",
+      "dominantPixelEstimate": 10.21
+    },
+    {
+      "device": "iPhone 13",
+      "theme": "dark",
+      "selector": "[role=tab][aria-selected=false] .action-button__label",
+      "text": "Nearby",
+      "font": "16px",
+      "foreground": "rgb(255, 255, 255)",
+      "background": "rgb(64, 64, 64)",
+      "ratio": null,
+      "uncertain": [
+        "image"
+      ],
+      "dominantPixel": "32,32,32",
+      "dominantPixelEstimate": 16.29
+    },
+    {
+      "device": "iPhone 13",
+      "theme": "dark",
+      "selector": ".idea-row-copy .idea-address",
+      "text": "Elm St, Dallas",
+      "font": "12px",
+      "foreground": "rgb(255, 255, 255)",
+      "background": "rgb(64, 64, 64)",
+      "ratio": 10.37,
+      "uncertain": [],
+      "dominantPixel": "64,64,64",
+      "dominantPixelEstimate": 10.37
+    },
+    {
+      "device": "iPhone 13",
+      "theme": "dark",
+      "selector": ".idea-row-copy .idea-metadata:not(.idea-address)",
+      "text": "Nov 14",
+      "font": "12px",
+      "foreground": "rgb(255, 255, 255)",
+      "background": "rgb(64, 64, 64)",
+      "ratio": 10.37,
+      "uncertain": [],
+      "dominantPixel": "64,64,64",
+      "dominantPixelEstimate": 10.37
+    }
+  ]
+}

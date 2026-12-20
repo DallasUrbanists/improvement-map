@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import SubmitView from '../views/SubmitView.vue';
 import BrowseView from '../views/BrowseView.vue';
-import SubmissionDetailView from '../views/SubmissionDetailView.vue';
+import IdeaView from '../views/IdeaView.vue';
 
 const routes = [
   { path: '/bookmarks', name: 'Bookmarks', component: () => import('../views/BookmarksView.vue'), meta: { title: 'Saved ideas | Improvement Map' } },
@@ -21,8 +21,8 @@ const routes = [
   },
   {
     path: '/suggestion/:id',
-    name: 'SubmissionDetail',
-    component: SubmissionDetailView,
+    name: 'Idea',
+    component: IdeaView,
     meta: { title: 'View idea | Improvement Map' }
   },
   {

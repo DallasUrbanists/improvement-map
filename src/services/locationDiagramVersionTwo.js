@@ -12,7 +12,7 @@ const LABEL_TARGET = 4;
 const EXCLUDED_LABEL_HIGHWAYS = new Set(['service', 'cycleway', 'path', 'footway', 'bridleway', 'track', 'steps']);
 const ROAD_HIGHWAYS = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified',
   'residential', 'living_street', 'service', 'road', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link']);
-// Tailwind blue-700, also used by this page's primary action buttons.
+// Existing primary action blue, shared by this page's primary buttons.
 const PRIMARY_BLUE = '#1447e6';
 const ROAD_STROKE_WIDTH = 2.5;
 export const DEFAULT_HIDDEN_PATH_TYPES = Object.freeze(['construction', 'corridor', 'motorway']);

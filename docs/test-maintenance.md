@@ -1,5 +1,15 @@
 # Regression test maintenance
 
+## Submission test ownership
+
+| Path | Assertions and evidence |
+| --- | --- |
+| Development server | [e2e.spec.js](../tests/e2e.spec.js) checks the imperative summary request and fallback, saved WebP bytes, caption and payload. Development skips diagram generation. |
+| Production build | [submission-build.mjs](../tests/submission-build.mjs) owns the location diagram SVG header, MIME type, public URL, caption and position before the user photo. The same test exercises a manual pin with Maps and GPS unavailable, a stalled primary, two failed providers, a damaged second photo and a lost response. All 14 cases passed on Pixel 5 and iPhone 13 profiles on 2026-12-20. Run `node tests/submission-build.mjs dist` after a production build. The test intercepts all external traffic. |
+| Wizard and recovery | [submit-recovery.spec.js](../tests/ux/submit-recovery.spec.js) checks validation, keyboard focus, local persistence and checking Browse after a lost response. |
+
+## Running tests
+
 Run focused tests while editing, then use the integration matrix:
 
 ```powershell
@@ -136,18 +146,65 @@ baseline was approved as part of this cleanup.
 
 | Concern | Owner after cleanup |
 | --- | --- |
-| Header Bar and Toolbar content, accessible actions, disabled states and emitted events | Adjacent `.stories.js` play functions; the duplicate `header-bar.spec.js` and `toolbar.spec.js` files were removed. Catalog screenshots retain their appearance review. |
-| Button click/keyboard behavior and disabled suppression | Button story play functions. Browser specs retain configurable label/icon checks, native focus behavior and Square Icon Button state captures. |
-| Theme and surface token mapping | Representative Text Button and Contained Section story assertions. Consumers check passed surface levels instead of repeating exact palette values. |
+| ContentRow and Toolbar content, accessible actions, disabled states and emitted events | Adjacent `.stories.js` play functions; the duplicate HeaderBar and toolbar browser specs were removed. Catalog screenshots retain their appearance review. |
+| Button click/keyboard behavior and disabled suppression | ActionButton and MapControlButton story play functions. \`tests/storybook/action-button.spec.js\` retains presentation-specific label/icon, native focus and disabled checks plus state screenshot candidates. Old button IDs are tracked in \`docs/storybook-id-migration.md\`. |
+| Theme and surface token mapping | Representative ActionButton Text and ContainedSection story assertions. Consumers check passed surface levels instead of repeating exact palette values. |
 | Published Colors reference and contrast | `tests/storybook/colors-doc.spec.js`; token exports use current shared values rather than copied hex literals. |
-| Tab selection, selected panel, keyboard focus, padding and Browse List sorting/bookmarks | Tabbar, Tab Navigation and Browse List story play functions. Tab seams and inactive-tab appearance are reviewed visually. |
-| Usable geometry and focus indicators | Row-wide action bounds, joined input/action bounds, input containment, drawer edge/drag checks and Idea Row keyboard focus indication. |
-| Modal solid border and independent scrolling | Floating Modal story assertions retain the explicitly requested solid border on each side, without fixing its thickness, plus scrolling-container behavior. |
-| Main app Floating Modal migration | `tests/floatingModalMigration.spec.js` covers the seven configurations, saved-panel route exits and non-blocking controls, settings persistence/focus handoff, welcome/release exits and focus trapping, and photo draft/navigation/footer behavior. Existing app journeys keep their routing, persistence, undo and cross-tab assertions, with selectors updated from tray regions and native dialogs to named Floating Modal dialogs and the shared Close action. Blocking Attach photos intentionally prevents menu excursions until it closes; draft refresh/history coverage remains. |
+| Tab selection, selected panel, keyboard focus, padding and Browse List sorting/bookmarks | Toolbar tabs mode, Tab Navigation and Browse List story play functions. Tab seams and inactive-tab appearance are reviewed visually. |
+| Usable geometry and focus indicators | ContentRow row-wide action bounds, joined input/action bounds, input containment, drawer edge/drag checks and IdeaRow keyboard focus indication. |
+| Modal solid border and independent scrolling | FloatingModal story assertions retain the explicitly requested solid border on each side, without fixing its thickness, plus scrolling-container behavior. |
+| Recommendation save labels | ActionCard preserves the established accessible names by user direction. Axe reports visible-label mismatch for “Save”/“Saved” versus “Add to My actions”/“Remove from My actions”; the finding remains unsuppressed in its direct stories. Staging's recommendation list now uses ActionRow. |
+| Hidden ActionRow contrast | Direct ActionRow stories retain the maintainer-confirmed 50% opacity on the entire hidden row. Axe reports insufficient contrast; the check remains enabled and the finding is recorded. |
+| Main app FloatingModal migration | `tests/floatingModalMigration.spec.js` covers the staging modal configurations, saved-panel exits, settings focus, announcements and photo draft/navigation behavior. Existing app journeys retain routing, persistence and cross-component assertions. |
 | Rendering, isolation and screenshot review | `tests/storybook/catalog.spec.js`; storage/network isolation and page error checks remain. |
+
+The current machine-readable source/state inventory lives in
+`docs/storybook-coverage.json`. `npm run storybook:coverage -- --built`
+checks it against the built index. Story interaction/a11y outcomes, screenshot
+candidate counts, visual reviews and approved baselines are separate measures;
+see `docs/ui-refactor-validation.md` for the current run receipts and review
+gaps.
 
 Application routing, persistence, recovery, map and cross-component journey
 assertions were outside this cleanup and remain with their existing suites.
+
+### Staging detail and Browse contracts, October 27, 2026
+
+The user chose the staging detail toolbar without a Refresh idea action, and
+chose to keep Close and detail content active while an idea loads, without the
+former loading announcement. `tests/ux/detail-navigation.spec.js` now checks
+the loading contract against a held request; `Screens/Idea` also has a loading
+story. The user also chose staging's native title tooltips for now; a separate
+Storybook tooltip design is planned later. The former combined navigation test
+is replaced by the held-request loading journey and a native-title/focus check;
+the retired Refresh, inert-content, announcement and custom-tooltip assertions
+reflect the user's choices. An absent `aria-busy`
+attribute represents the same settled
+state as `aria-busy="false"`; journey assertions now wait until it is not true.
+
+`Screens/Browse` checks that the empty message is suppressed during loading,
+and the Browse List story checks its independently controlled empty state.
+The bookmark journey retains a check of actual Newest ordering when denied GPS
+leaves Nearby selected, as the user confirmed. The workspace journey checks
+staging's confirmed 8 px spacing, and the map-settling journey retains its
+single-settle assertion as requested. Detail photo journeys check the confirmed
+exclusive section pills. See `docs/ui-refactor-validation.md`
+for evidence and current verification status.
+
+For the user-confirmed staging Tray, `Tray.stories.js` owns its native handle,
+flick and snap behavior in isolation (10 light/dark story checks passed after
+the coordinated resize change); the detail-reading journey retains application
+integration, wheel-boundary, handle and map-visibility checks. The old 22 px
+handle, body-swipe and hover-hint assertions were retired by user decision.
+The detail-tray journey checks fitting and section changes at narrow, tall and
+landscape sizes; long-detail scrolling remains covered by workspace navigation,
+and photo switching and focus remain covered by the detail-photo journeys.
+The user also chose staging's immediate map-visibility switch, now checked at
+both tray positions in place of the old intermediate fade assertions.
+The mobile representative journey checks the direct staging list and contact
+links at narrow and landscape sizes; the former areas and full-sheet checks
+were retired by user direction. Nearby restoration checks the visible idea and
+its offset rather than a fixed pixel scroll value when a status message appears.
 
 Cleanup verification: JavaScript syntax checks passed for all 28 remaining
 story/spec files, the isolated Storybook build passed, and the browser config

@@ -1,7 +1,7 @@
 <template>
-    <SquareIconButton ref="opener" class="style-settings-launch" icon="layer-group" label="Style settings"
+    <ActionButton ref="opener" class="style-settings-launch" presentation="square-icon" icon="layer-group" label="Style settings"
       :theme="isDark ? 'dark' : 'light'" @click="open" />
-    <SquareIconButton class="style-location-launch" data-testid="center-on-location-control" icon="satellite"
+    <ActionButton class="style-location-launch" presentation="square-icon" data-testid="center-on-location-control" icon="satellite"
       label="Center on my location" :theme="isDark ? 'dark' : 'light'" :aria-busy="locating"
       :disabled="recenterDisabled" @click="$emit('center')" />
     <Teleport to="body">
@@ -25,7 +25,7 @@
 <script setup>
 import { ref, computed, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import { selectedTheme, isDark, applyTheme } from '../services/theme';
-import SquareIconButton from './SquareIconButton.vue';
+import ActionButton from './ActionButton.vue';
 import FloatingModal from './FloatingModal.vue';
 defineProps({ mapStyle: String, iconSize: Number, railsVisible: Boolean, railThickness: Number, locating: Boolean, recenterDisabled: Boolean });
 const emit = defineEmits(['before-open', 'center', 'map-style', 'icon-size', 'rails-visible', 'rail-thickness', 'more-settings']);

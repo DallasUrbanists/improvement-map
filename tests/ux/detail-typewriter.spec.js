@@ -3,8 +3,8 @@ for (const motion of ['no-preference', 'reduce']) {
   test(`detail heading typewriter with ${motion} motion`, async ({page}) => {
     await page.emulateMedia({reducedMotion:motion});
     await page.goto('/suggestion/2');
-    const tray = page.locator('.submission-detail-tray');
-    await expect(tray).toHaveAttribute('aria-busy','false');
+    const tray = page.locator('.idea-tray');
+    await expect(tray).not.toHaveAttribute('aria-busy', 'true');
     const heading = page.locator('.detail-marker-summary');
     const byline = page.locator('.detail-description-byline');
     await expect(heading.locator('.sr-only')).toHaveText('Suggestion 2');
@@ -22,7 +22,7 @@ for (const motion of ['no-preference', 'reduce']) {
         window.__outgoingFrames.push({
           text: heading?.querySelector('.detail-typewriter-visible')?.textContent || '',
           summary: heading?.querySelector('.sr-only')?.textContent,
-          busy: document.querySelector('.submission-detail-tray')?.getAttribute('aria-busy'),
+          busy: document.querySelector('.idea-tray')?.getAttribute('aria-busy'),
         });
       });
       window.__outgoingObserver.observe(document.querySelector('.detail-marker-summary'), { subtree: true, childList: true, characterData: true });
@@ -31,7 +31,7 @@ for (const motion of ['no-preference', 'reduce']) {
     await expect(tray).toHaveAttribute('aria-busy','true');
     // Release the response immediately: the outgoing animation must still gate entry.
     await page.evaluate(() => {window.__ux.hold = false;});
-    await expect(tray).toHaveAttribute('aria-busy','false');
+    await expect(tray).not.toHaveAttribute('aria-busy', 'true');
     const frames = await page.evaluate(() => { window.__outgoingObserver.disconnect(); return window.__outgoingFrames; });
     if (motion === 'no-preference') expect(frames.some(frame => frame.text.length > 0 && frame.text.length < 'Suggestion 2'.length && frame.summary === 'Suggestion 2' && frame.busy === 'true')).toBe(true);
     await expect.poll(async () => (await heading.locator('.detail-typewriter-visible').textContent()) === (await heading.locator('.sr-only').textContent())).toBe(true);

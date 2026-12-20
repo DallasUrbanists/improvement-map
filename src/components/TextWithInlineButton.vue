@@ -3,6 +3,7 @@
     <TextInput
       :theme="theme"
       :placeholder="placeholder"
+      :aria-label="inputLabel || placeholder || undefined"
       :icon="icon"
       :layout="layout"
       :model-value="modelValue"
@@ -10,35 +11,42 @@
       @update:model-value="$emit('update:modelValue', $event)"
       @focus="$emit('focus', $event)"
     />
-    <SquareIconButton
+    <ActionButton
       v-if="buttonIcon && !buttonText"
+      class="inline-button-action"
+      presentation="square-icon"
       :theme="theme"
       :variant="variant"
       :icon="buttonIcon"
       :label="buttonLabel || buttonIcon"
       :layout="layout"
+      @click="$emit('action')"
     />
-    <TextButton
+    <ActionButton
       v-else-if="buttonText"
+      class="inline-button-action"
+      presentation="text"
       :theme="theme"
       :variant="variant"
       :icon="buttonIcon"
       :label="buttonText"
       :layout="layout"
+      @click="$emit('action')"
     />
   </div>
 </template>
 
 <script setup>
 import TextInput from './TextInput.vue';
-import SquareIconButton from './SquareIconButton.vue';
-import TextButton from './TextButton.vue';
+import ActionButton from './ActionButton.vue';
 
 /** A full-width input joined directly to either an icon-only or labeled action. */
 defineProps({
   theme: { type: String, default: 'light', validator: value => ['light', 'dark'].includes(value) },
   variant: { type: String, default: 'neutral', validator: value => ['neutral', 'primary', 'secondary'].includes(value) },
   placeholder: { type: String, default: '' },
+  /** Retain a descriptive accessible name when a small screen needs a short hint. */
+  inputLabel: { type: String, default: '' },
   /** Current value passed to the joined text input. */
   modelValue: { type: String, default: undefined },
   /** Prevents editing while retaining the current value. */
@@ -54,7 +62,7 @@ defineProps({
   /** Floating retains the outer 4px margin and button treatment; tight removes them. */
   layout: { type: String, default: 'floating', validator: value => ['floating', 'tight'].includes(value) },
 });
-defineEmits(['update:modelValue', 'focus']);
+defineEmits(['update:modelValue', 'focus', 'action']);
 </script>
 
 <style scoped>
@@ -82,8 +90,7 @@ defineEmits(['update:modelValue', 'focus']);
   border-bottom-right-radius: 0;
   box-shadow: none !important;
 }
-.text-with-inline-button :deep(.square-icon-button),
-.text-with-inline-button :deep(.text-button) {
+.text-with-inline-button :deep(.inline-button-action) {
   flex-shrink: 0;
   margin: 0;
   border-left: 0;
@@ -92,8 +99,7 @@ defineEmits(['update:modelValue', 'focus']);
   box-shadow: none !important;
 }
 .text-with-inline-button :deep(.text-input:active),
-.text-with-inline-button :deep(.square-icon-button:active),
-.text-with-inline-button :deep(.text-button:active) {
+.text-with-inline-button :deep(.inline-button-action:active) {
   box-shadow: none !important;
 }
 </style>

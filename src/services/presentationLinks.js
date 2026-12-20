@@ -1,3 +1,5 @@
+import { getStoredPresentationBrowseSnapshot } from './storage.js';
+
 export function presentationLink(route, fragmentKey, code) {
   const base = new URL(import.meta.env.BASE_URL || '/', window.location.origin);
   const url = new URL(String(route).replace(/^\/+/, ''), base);
@@ -7,7 +9,7 @@ export function presentationLink(route, fragmentKey, code) {
 
 export function readBrowsePresentationSnapshot() {
   try {
-    const value = JSON.parse(localStorage.getItem('presentation-browse-snapshot-v1') || 'null');
+    const value = getStoredPresentationBrowseSnapshot();
     if (!value || typeof value !== 'object') return null;
     const { latitude, longitude, zoom } = value.camera || {};
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || !Number.isFinite(zoom)) return null;

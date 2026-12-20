@@ -19,7 +19,8 @@
     </template>
 
     <!-- ================= STEP 3: DESCRIBE ================= -->
-    <div v-if="draft.step === 3" class="flex flex-grow min-h-0 flex-col">
+    <div v-if="draft.step === 3" class="submission-step submission-step--column">
+        <p v-if="draftNotice" class="submission-hint" role="status">{{ draftNotice }}</p>
         <textarea
           id="input-details"
           ref="detailsInput"
@@ -29,11 +30,13 @@
           :readonly="speechActive"
           rows="2"
           aria-label="Describe your idea"
+          :aria-describedby="!hasEnoughDetailsWords ? 'details-requirement' : undefined"
           placeholder="Start writing your idea here..."
           class="description-textarea"
           required
         ></textarea>
       <footer class="description-footer">
+        <p v-if="!hasEnoughDetailsWords" id="details-requirement" class="submission-hint">Write at least three words to continue.</p>
         <div class="description-text-toolbar">
           <div class="description-record-control">
             <div v-if="speechError && !isMicrophoneAccessBlocked" class="map-ui description-speech-tooltip" role="status">
@@ -52,7 +55,7 @@
             class="map-ui-button"
             :class="{ 'is-recording': isRecording }"
           >
-            <i :class="recordingState === 'starting' || recordingState === 'stopping' ? 'fa-solid fa-spinner animate-spin mr-1' : (isRecording ? 'fa-solid fa-stop mr-1' : 'fa-solid fa-microphone mr-1')" aria-hidden="true"></i>
+            <i class="submission-inline-icon" :class="recordingState === 'starting' || recordingState === 'stopping' ? 'fa-solid fa-spinner fa-spin' : (isRecording ? 'fa-solid fa-stop' : 'fa-solid fa-microphone')" aria-hidden="true"></i>
             {{ recordingState === 'starting' ? (hasStartedRecording ? 'Please wait' : 'Cancel recording') : (recordingState === 'stopping' ? 'Stopping…' : (isRecording ? 'Stop recording' : (showAutoImprove ? 'Record' : 'Record speech to text'))) }}
           </button>
           </div>
@@ -62,36 +65,43 @@
               ref="autoImproveButton"
               type="button"
               @click="toggleAutoImproveMenu"
+              @keydown.down.prevent="openAutoImproveMenu(0)"
+              @keydown.up.prevent="openAutoImproveMenu(1)"
               :aria-expanded="isAutoImproveOpen"
               aria-haspopup="menu"
-              aria-controls="auto-improve-menu"
+              :aria-controls="isAutoImproveOpen ? 'auto-improve-menu' : undefined"
               :disabled="isGrammarLoading || isClarityLoading"
-              class="map-ui-button h-full"
+              class="map-ui-button description-auto-improve-trigger"
             >
-              <i class="fa-solid fa-wand-magic-sparkles mr-1" aria-hidden="true"></i>
+              <i class="fa-solid fa-wand-magic-sparkles submission-inline-icon" aria-hidden="true"></i>
               Auto improve
-              <i class="fa-solid fa-chevron-down ml-1 text-xs" aria-hidden="true"></i>
+              <i class="fa-solid fa-chevron-down submission-inline-icon submission-inline-icon--small" aria-hidden="true"></i>
             </button>
-            <k-popover
-              :opened="isAutoImproveOpen"
-              target="#auto-improve-trigger"
-              :angle="false"
-              @backdropclick="isAutoImproveOpen = false"
-              class="map-ui map-menu-popover description-improve-menu min-w-56"
+            <AnchoredPopover
+              v-model:opened="isAutoImproveOpen"
+              :anchor="autoImproveButton"
+              class="map-ui map-menu-popover description-improve-menu"
             >
             <div
               id="auto-improve-menu"
+              ref="autoImproveMenu"
               role="menu"
-              class="p-1"
+              aria-labelledby="auto-improve-trigger"
+              @keydown.down.prevent="moveAutoImproveFocus(1)"
+              @keydown.up.prevent="moveAutoImproveFocus(-1)"
+              @keydown.home.prevent="openAutoImproveMenu(0)"
+              @keydown.end.prevent="openAutoImproveMenu(1)"
+              @keydown.tab="isAutoImproveOpen = false"
+              class="description-improve-menu__content"
             >
-              <button type="button" role="menuitem" @click="handleFixGrammarAndSpelling" class="map-ui-button w-full justify-between">
+              <button type="button" role="menuitem" @click="handleFixGrammarAndSpelling" class="map-ui-button description-improve-menu__item">
                 Fix grammar and spelling
               </button>
-              <button type="button" role="menuitem" @click="handleImproveClarity" class="map-ui-button w-full justify-between">
+              <button type="button" role="menuitem" @click="handleImproveClarity" class="map-ui-button description-improve-menu__item">
                 Improve clarity and structure
               </button>
             </div>
-            </k-popover>
+            </AnchoredPopover>
           </div>
         </div>
 
@@ -114,60 +124,52 @@
       </div>
       </footer>
 
-      <Teleport to="body"><k-toast
+      <ToastNotice
         v-if="isMicrophoneAccessBlocked && !isMicrophoneToastDismissed"
         data-testid="microphone-error-toast"
-        :opened="true"
-        position="center"
-        :style="{ top: '1rem', bottom: 'auto', touchAction: 'none' }"
-        role="status"
-        aria-live="polite"
+        :style="{ touchAction: 'none' }"
         @pointerdown="startToastSwipe"
         @pointerup="dismissToastOnSwipe($event, 'microphone')"
         @pointercancel="cancelToastSwipe"
       >
-        <div class="flex items-center gap-2 text-sm">
-          <i class="fa-solid fa-microphone-slash text-red-500" aria-hidden="true"></i>
+        <div class="submission-toast-content">
+          <i class="fa-solid fa-microphone-slash submission-error-icon" aria-hidden="true"></i>
           <span>{{ speechError }}</span>
-          <button type="button" class="ml-2 text-zinc-500 hover:text-zinc-900 dark:hover:text-white" aria-label="Dismiss notification" @click="isMicrophoneToastDismissed = true">
+          <button type="button" class="submission-toast-dismiss" aria-label="Dismiss notification" @click="isMicrophoneToastDismissed = true">
             <i class="fa-solid fa-xmark" aria-hidden="true"></i>
           </button>
         </div>
-      </k-toast></Teleport>
+      </ToastNotice>
     </div>
 
     <!-- ================= STEP 1: LOCATE ================= -->
-    <div v-if="draft.step === 1" class="flex-grow flex flex-col">
-      <div ref="submitMapFrame" data-testid="submit-map-frame" class="relative flex-grow overflow-hidden">
+    <div v-if="draft.step === 1" class="submission-step submission-step--locate">
+      <div ref="submitMapFrame" data-testid="submit-map-frame" class="submission-map-frame">
       </div>
 
       <!-- Describe Location Modal Dialog -->
       <Teleport to="body"><div
         v-if="isDescModalOpen"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+        class="submission-modal-backdrop description-location-backdrop"
         @click.self="discardDescModal"
       >
-        <k-card
-          :outline="true"
-          :content-wrap="false"
-          class="max-w-lg w-full p-5 sm:p-6 bg-white dark:bg-zinc-900 text-black dark:text-white shadow-2xl border border-zinc-300 dark:border-zinc-700 rounded-2xl m-0"
-        >
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="text-lg font-bold flex items-center gap-2">
+        <div class="description-location-card">
+          <div class="description-location-card__header">
+            <h3>
               <i class="fa-solid fa-comment-dots" aria-hidden="true"></i>
               Describe Location
             </h3>
             <button
               type="button"
               @click="discardDescModal"
-              class="text-zinc-400 hover:text-black dark:hover:text-white p-1"
+              class="description-location-card__close"
               aria-label="Close"
             >
-              <i class="fa-solid fa-xmark text-base" aria-hidden="true"></i>
+              <i class="fa-solid fa-xmark description-location-card__close-icon" aria-hidden="true"></i>
             </button>
           </div>
 
-          <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mb-4">
+          <p class="description-location-card__hint">
             Add landmarks, intersection details, or specific physical cues (e.g., "Northwest corner in front of the bakery").
           </p>
 
@@ -175,44 +177,40 @@
             v-model="tempDescription"
             rows="3"
             placeholder="e.g., Along Elm St between Harwood and St Paul, opposite Pegasus Plaza..."
-            class="w-full px-4 py-3 rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-black dark:text-white placeholder-zinc-400 focus:outline-none mb-5"
+            class="description-location-card__input"
             autofocus
           ></textarea>
 
-          <div class="flex items-center justify-end gap-3">
-            <k-button
+          <div class="description-location-card__actions">
+            <button
               type="button"
               @click="discardDescModal"
-              :outline="true"
-              :rounded="true"
-              small
-              class="text-sm px-4 py-2"
+              class="action-button action-button--outline description-modal-button"
             >
               Discard
-            </k-button>
-            <k-button
+            </button>
+            <button
               type="button"
               @click="saveDescModal"
-              :rounded="true"
-              small
-              class="text-sm font-bold px-5 py-2"
+              class="action-button description-modal-button description-modal-button--primary"
             >
               Okay
-            </k-button>
+            </button>
           </div>
-        </k-card>
+        </div>
       </div></Teleport>
     </div>
 
     <!-- ================= STEP 2: PHOTO ================= -->
-    <div v-if="draft.step === 2" class="flex flex-grow min-h-0 flex-col">
+    <div v-if="draft.step === 2" class="submission-step submission-step--column">
       <div class="submission-photo-body" :class="{ 'is-empty': !draft.photos?.length }">
-        <div v-if="photoError" class="flex items-center justify-between rounded bg-red-100 p-3 text-xs text-red-600 dark:bg-red-900/30 dark:text-red-400">
-          <div class="flex items-center gap-2">
+        <p v-if="draftNotice" class="submission-hint" role="status">{{ draftNotice }}</p>
+        <div v-if="photoError" class="submission-photo-error" role="alert">
+          <div class="submission-photo-error__copy">
             <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
             <span>{{ photoError }}</span>
           </div>
-          <button type="button" @click="photoError = ''" class="text-red-500 hover:text-black dark:hover:text-white" aria-label="Dismiss photo error">
+          <button type="button" @click="photoError = ''" class="submission-photo-error__dismiss" aria-label="Dismiss photo error">
             <i class="fa-solid fa-xmark" aria-hidden="true"></i>
           </button>
         </div>
@@ -228,7 +226,7 @@
           @remove="removePhoto"
           @caption-change="updatePhotoCaption"
         />
-        <p v-else class="text-sm text-zinc-500 dark:text-zinc-400">
+        <p v-else class="submission-muted-copy">
           Photos are optional. Add images to show the location or conditions.
         </p>
         <div data-testid="photo-action-segment" class="submission-photo-actions submission-button-row" role="group" aria-label="Add photos">
@@ -263,7 +261,8 @@
           type="file"
           accept="image/*,.svg"
           multiple
-          class="hidden"
+          hidden
+          aria-label="Upload photos"
           :disabled="(draft.photos || []).length >= 4 || isProcessingPhotos"
           @change="handleFilesSelected"
         />
@@ -272,7 +271,8 @@
           type="file"
           accept="image/*"
           capture="environment"
-          class="hidden"
+          hidden
+          aria-label="Take a photo"
           :disabled="(draft.photos || []).length >= 4 || isProcessingPhotos"
           @change="handleFilesSelected"
         />
@@ -281,134 +281,141 @@
 
     </div>
 
-    <Teleport to="body"><k-toast
+    <ToastNotice
       v-if="isProcessingPhotos && !isPhotoToastDismissed"
       data-testid="photo-processing-toast"
-      :opened="true"
-      position="center"
-      :style="{ top: '1rem', bottom: 'auto', touchAction: 'none' }"
-      role="status"
-      aria-live="polite"
+      :style="{ touchAction: 'none' }"
       @pointerdown="startToastSwipe"
       @pointerup="dismissToastOnSwipe($event, 'photo')"
       @pointercancel="cancelToastSwipe"
     >
-      <div class="flex items-center gap-2 text-sm">
-        <k-preloader class="h-4 w-4" />
+      <div class="submission-toast-content">
+        <LoadingIndicator size="small" />
         <span>Compressing & optimizing image(s)...</span>
-        <button type="button" class="ml-2 text-zinc-500 hover:text-zinc-900 dark:hover:text-white" aria-label="Dismiss notification" @click="isPhotoToastDismissed = true">
+        <button type="button" class="submission-toast-dismiss" aria-label="Dismiss notification" @click="isPhotoToastDismissed = true">
           <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </button>
       </div>
-    </k-toast></Teleport>
+    </ToastNotice>
 
     <!-- ================= STEP 4: REVIEW & SUBMIT ================= -->
-    <div v-if="draft.step === 4" class="flex flex-grow min-h-0 flex-col review-stage">
+    <div v-if="draft.step === 4" class="submission-step submission-step--column review-stage">
       <div class="review-body">
+      <p v-if="draftNotice" class="submission-hint" role="status">{{ draftNotice }}</p>
       <section class="review-body-section review-description-section" aria-label="Description">
         <button type="button" class="map-ui-button review-description-edit" aria-label="Edit description" @click="goToStep(3)"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Edit</button>
         <div class="review-description-scroll" tabindex="0">
-        <p class="whitespace-pre-wrap break-words text-sm">{{ draft.details }}</p>
+        <p class="review-description-copy">{{ draft.details }}</p>
         </div>
       </section>
 
       <!-- Review Section: Photos -->
       <section class="review-body-section review-photos-section" aria-label="Photos">
-          <h3 class="font-bold mb-4 pr-16">
+          <h2 class="review-photos-heading">
             <i class="fa-solid fa-camera" aria-hidden="true"></i>
             Photos ({{ (draft.photos || []).length }})
-          </h3>
+          </h2>
           <button
             type="button"
             @click="goToStep(2)"
             aria-label="Edit photos"
             class="map-ui-button review-photos-edit"
           >
-            <i class="fa-solid fa-pen-to-square mr-1" aria-hidden="true"></i>
+            <i class="fa-solid fa-pen-to-square submission-inline-icon" aria-hidden="true"></i>
             Edit
           </button>
 
         <div v-if="draft.photos?.length" class="review-photo-row">
-          <button v-for="(photo, index) in draft.photos" :key="photo.id || index" type="button" class="review-photo-thumbnail" :aria-label="`Open photo ${index + 1}${photo.caption ? ': ' + photo.caption : ''}`" @click="openPhotoLightbox(index)">
+          <button v-for="(photo, index) in draft.photos" :key="photo.id || index" type="button" class="review-photo-thumbnail" :aria-label="`Open photo ${index + 1}${photo.caption ? ': ' + photo.caption : ''}`" @click="openPhotoLightbox(index, $event.currentTarget)">
             <img :src="photo.dataUrl || photo.url" :alt="photo.caption || `Photo ${index + 1}`" />
             <span v-if="photo.caption" class="review-photo-caption">{{ photo.caption }}</span>
           </button>
         </div>
-        <p v-else class="text-xs text-zinc-500">No photos attached.</p>
+        <p v-else class="review-empty-copy">No photos attached.</p>
       </section>
 
-      <Teleport to="body"><div
+      <Teleport to="body"><dialog
         v-if="isPhotoLightboxOpen"
-        class="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-black/95 p-4"
-        role="dialog"
-        aria-modal="true"
+        v-modal
+        class="submission-photo-lightbox"
         aria-label="Photo preview"
+        @cancel.prevent="closePhotoLightbox"
+        @keydown.esc.stop.prevent="closePhotoLightbox"
         @click.self="closePhotoLightbox"
         @pointerdown="startLightboxSwipe"
         @pointerup="finishLightboxSwipe"
         @pointercancel="lightboxPointerStart = null"
         @keydown.left.prevent="navigateLightbox(-1)"
         @keydown.right.prevent="navigateLightbox(1)"
-        tabindex="0"
       >
-        <button type="button" @click="closePhotoLightbox" aria-label="Close photo preview" class="absolute right-4 top-4 z-10 rounded-full bg-black/60 p-3 text-white">
+        <button type="button" @click="closePhotoLightbox" aria-label="Close photo preview" class="submission-lightbox-button submission-lightbox-button--close">
           <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </button>
-        <button v-if="draft.photos.length > 1" type="button" @click.stop="navigateLightbox(-1)" aria-label="Previous photo" class="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/60 p-3 text-white">
+        <button v-if="draft.photos.length > 1" type="button" @click.stop="navigateLightbox(-1)" aria-label="Previous photo" class="submission-lightbox-button submission-lightbox-button--previous">
           <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
         </button>
         <img
           v-if="draft.photos[lightboxPhotoIndex]"
           :src="draft.photos[lightboxPhotoIndex].dataUrl || draft.photos[lightboxPhotoIndex].url"
           :alt="draft.photos[lightboxPhotoIndex].caption || `Photo ${lightboxPhotoIndex + 1}`"
-          class="max-h-[78vh] max-w-full select-none object-contain"
+          class="submission-lightbox-image"
           draggable="false"
         />
-        <button v-if="draft.photos.length > 1" type="button" @click.stop="navigateLightbox(1)" aria-label="Next photo" class="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/60 p-3 text-white">
+        <button v-if="draft.photos.length > 1" type="button" @click.stop="navigateLightbox(1)" aria-label="Next photo" class="submission-lightbox-button submission-lightbox-button--next">
           <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
         </button>
-        <div class="mt-4 max-w-xl text-center text-sm text-white">
+        <div class="submission-lightbox-caption" aria-live="polite" tabindex="0">
           <p>{{ draft.photos[lightboxPhotoIndex]?.caption || 'No caption' }}</p>
-          <p v-if="draft.photos.length > 1" class="mt-2 text-xs text-white/70">{{ lightboxPhotoIndex + 1 }} / {{ draft.photos.length }}</p>
+          <p v-if="draft.photos.length > 1" class="submission-lightbox-count">{{ lightboxPhotoIndex + 1 }} / {{ draft.photos.length }}</p>
         </div>
-      </div></Teleport>
+      </dialog></Teleport>
 
       <!-- Author Name & Email (Required) -->
-      <section class="review-body-section space-y-4" aria-label="Your information">
+      <section class="review-body-section review-fields" aria-label="Your information">
         <div>
-          <label for="input-author-name" class="block text-sm font-bold mb-1.5 flex items-center justify-between">
-            <span>Your display name <span class="text-red-500">*</span></span>
-            <span class="text-xs font-normal text-zinc-600 dark:text-zinc-400">{{ (draft.author?.name || '').length }}/70</span>
+          <label for="input-author-name" class="review-field-label review-field-label--with-count">
+            <span>Your display name <span class="submission-required">*</span></span>
+            <span class="review-field-count" aria-hidden="true">{{ (draft.author?.name || '').length }}/70</span>
           </label>
           <input
             id="input-author-name"
+            ref="authorName"
             type="text"
+            autocomplete="nickname"
             v-model="draft.author.name"
-            @input="persistDraft"
+            @input="errors.authorName = ''; persistDraft()"
+            :aria-invalid="errors.authorName ? 'true' : undefined"
+            :aria-describedby="errors.authorName ? 'author-name-error' : undefined"
             maxlength="70"
             placeholder=""
-            class="w-full px-4 py-3 rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-black dark:text-white placeholder-zinc-400 focus:outline-none"
+            class="review-field-input"
             required
           />
-          <p v-if="errors.authorName" class="text-xs text-red-600 dark:text-red-300 mt-1 flex items-center gap-1">
+          <p v-if="errors.authorName" id="author-name-error" class="review-field-error">
             <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
             {{ errors.authorName }}
           </p>
         </div>
 
         <div>
-          <label for="input-author-email" class="block text-sm font-bold mb-1.5">
-            Your email <span class="text-red-500">*</span>
+          <label for="input-author-email" class="review-field-label">
+            Your email <span class="submission-required">*</span>
           </label>
           <input
             id="input-author-email"
+            ref="authorEmail"
             type="email"
+            autocomplete="email"
+            autocapitalize="none"
+            :spellcheck="false"
             v-model="draft.author.email"
-            @input="persistDraft"
-            class="w-full px-4 py-3 rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-black dark:text-white placeholder-zinc-400 focus:outline-none"
+            @input="errors.authorEmail = ''; persistDraft()"
+            :aria-invalid="errors.authorEmail ? 'true' : undefined"
+            :aria-describedby="errors.authorEmail ? 'author-email-error' : undefined"
+            class="review-field-input"
             required
           />
-          <p v-if="errors.authorEmail" class="text-xs text-red-600 dark:text-red-300 mt-1 flex items-center gap-1">
+          <p v-if="errors.authorEmail" id="author-email-error" class="review-field-error">
             <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
             {{ errors.authorEmail }}
           </p>
@@ -423,7 +430,7 @@
             <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
             Back
           </button>
-          <button type="button" class="map-ui-button submission-publish-button" @click="submitFinalSuggestion">
+          <button ref="submitButton" type="button" class="map-ui-button submission-publish-button" :disabled="showSubmissionOverlay || isProcessingPhotos" @click="submitFinalSuggestion">
             Submit
             <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
           </button>
@@ -433,104 +440,113 @@
 
     <Teleport to="body"><div
       v-if="isClarityLoading"
-      class="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      class="submission-modal-backdrop clarity-loading-backdrop"
       role="status"
       aria-live="polite"
       aria-busy="true"
     >
-      <div class="flex items-center gap-4 rounded-lg border border-zinc-300 bg-white p-5 shadow-2xl dark:border-zinc-700 dark:bg-zinc-900">
-        <k-preloader class="h-8 w-8 flex-shrink-0" />
+      <div class="clarity-loading-card">
+        <LoadingIndicator size="large" />
         <div>
-          <h2 class="font-bold text-zinc-900 dark:text-white">Improving clarity and structure</h2>
-          <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-300">Please wait while we prepare a suggested rewrite.</p>
+          <h2 class="clarity-loading-title">Improving clarity and structure</h2>
+          <p class="clarity-loading-copy">Please wait while we prepare a suggested rewrite.</p>
         </div>
       </div>
     </div></Teleport>
 
-    <Teleport to="body"><div
+    <Teleport to="body"><dialog
       v-if="isRewriteModalOpen"
-      class="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
+      v-modal
+      class="submission-modal-backdrop rewrite-modal-backdrop"
       aria-labelledby="rewrite-modal-title"
+      @keydown.esc.stop.prevent="discardRewrite"
+      @cancel.prevent="discardRewrite"
     >
-      <div class="flex max-h-[90vh] w-full max-w-lg flex-col rounded-lg border border-zinc-300 bg-white p-5 shadow-2xl dark:border-zinc-700 dark:bg-zinc-900 sm:p-6">
-        <h2 id="rewrite-modal-title" class="mb-4 text-lg font-bold text-zinc-900 dark:text-white">
+      <div class="rewrite-modal-card">
+        <h2 id="rewrite-modal-title" class="rewrite-modal-title">
           Accept rewrite of message?
         </h2>
-        <div class="min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap break-words rounded border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">
+        <div class="rewrite-modal-copy" tabindex="0">
           {{ proposedRewrite }}
         </div>
-        <div class="mt-5 flex flex-col-reverse justify-end gap-3 sm:flex-row">
-          <k-button type="button" :outline="true" @click="discardRewrite" class="font-semibold">
+        <div class="rewrite-modal-actions">
+          <button type="button" class="action-button action-button--outline rewrite-action" @click="discardRewrite">
             Discard changes
-          </k-button>
-          <k-button type="button" @click="applyRewrite" class="font-bold">
+          </button>
+          <button type="button" class="action-button rewrite-action" @click="applyRewrite">
             Apply rewrite
-          </k-button>
+          </button>
         </div>
       </div>
-    </div></Teleport>
+    </dialog></Teleport>
+    </component>
+    </Transition>
+    </Teleport>
 
     <!-- SUBMISSION PROGRESS / STATUS MODAL OVERLAY -->
-    <Teleport to="body"><div
+    <Teleport to="body"><dialog
       v-if="showSubmissionOverlay"
-      class="submission-status-overlay fixed inset-0 z-50 flex flex-col items-center justify-center p-4 text-center"
+      v-modal
+      ref="submissionDialog"
+      aria-labelledby="submission-status-title"
+      :aria-describedby="submissionStatus !== 'success' ? 'submission-status-message' : undefined"
+      @cancel.prevent
+      class="submission-status-overlay submission-status-layout"
     >
       <section
-        class="map-ui submission-status-panel max-w-md w-full p-6 sm:p-8 flex flex-col items-center"
+        class="map-ui submission-status-panel"
         aria-labelledby="submission-status-title"
         :aria-busy="submissionStatus === 'submitting'"
       >
         <!-- Status Icon -->
-        <div class="mb-6">
-          <div v-if="submissionStatus === 'submitting'" class="flex items-center justify-center w-20 h-20">
-            <i class="fa-solid fa-spinner fa-spin text-5xl" aria-hidden="true"></i>
+        <div class="submission-status-icon-wrap">
+          <div v-if="submissionStatus === 'submitting'" class="submission-status-spinner-wrap">
+            <i class="fa-solid fa-spinner fa-spin submission-status-spinner" aria-hidden="true"></i>
           </div>
 
           <div
             v-else-if="submissionStatus === 'success'"
-            class="submission-status-icon w-20 h-20 rounded-full flex items-center justify-center text-4xl"
+            class="submission-status-icon"
           >
             <i class="fa-solid fa-check" aria-hidden="true"></i>
           </div>
 
           <div
             v-else-if="submissionStatus === 'failed'"
-            class="submission-status-icon is-error w-20 h-20 rounded-full flex items-center justify-center text-4xl"
+            class="submission-status-icon is-error"
           >
             <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
           </div>
         </div>
 
         <!-- Status Title -->
-        <h2 id="submission-status-title" class="text-2xl font-bold mb-2">
-          {{ submissionStatus === 'success' ? 'Submission complete!' : (submissionStatus === 'failed' ? 'Submission Failed' : 'Submitting Your Idea...') }}
+        <h2 id="submission-status-title" class="submission-status-title" tabindex="-1">
+          {{ submissionStatus === 'success' ? 'Submission complete!' : (submissionStatus === 'failed' ? (outcomeUnknown ? 'Submission unconfirmed' : 'Submission Failed') : 'Submitting Your Idea...') }}
         </h2>
 
         <!-- Dynamic Progress Description Text -->
-        <p v-if="submissionStatus !== 'success'" class="submission-status-message text-sm mb-6 px-2 min-h-[40px] flex items-center justify-center" role="status">
+        <p v-if="submissionStatus !== 'success'" id="submission-status-message" class="submission-status-message" role="status">
           {{ dynamicProgressMessage }}
         </p>
-        <p v-if="submissionThumbnailNotice && submissionStatus !== 'failed'" class="text-sm mb-4" role="status">
+        <p v-if="submissionThumbnailNotice && submissionStatus !== 'failed'" class="submission-thumbnail-notice" role="status">
           {{ submissionThumbnailNotice }}
         </p>
 
         <!-- Progress Bar -->
-        <div v-if="submissionStatus === 'submitting'" class="w-full mb-6">
+        <div v-if="submissionStatus === 'submitting'" class="submission-progress-wrap">
           <progress :value="submissionProgress" max="100" aria-label="Submission progress" class="submission-status-progress" />
         </div>
 
         <!-- Action Buttons -->
-        <div class="submission-status-actions w-full flex flex-col gap-3" :class="{ 'mt-4': submissionStatus === 'success' }">
+        <div class="submission-status-actions" :class="{ 'submission-status-actions--success': submissionStatus === 'success' }">
           <button
             v-if="submissionStatus === 'success'"
             type="button"
             @click="isSubmissionPreview ? closeSubmissionPreview() : handleViewSuggestion(createdSuggestionId)"
             class="map-ui-button is-primary"
           >
-            <i :class="isSubmissionPreview ? 'fa-solid fa-arrow-left mr-2' : 'fa-solid fa-eye mr-2'" aria-hidden="true"></i>
-            {{ isSubmissionPreview ? 'Back to submission' : 'View suggestion' }}
+            <i class="submission-action-icon" :class="isSubmissionPreview ? 'fa-solid fa-arrow-left' : 'fa-solid fa-eye'" aria-hidden="true"></i>
+            {{ isSubmissionPreview ? 'Back to submission' : 'View idea' }}
           </button>
 
           <button
@@ -539,7 +555,7 @@
             @click="handleEditDetails"
             class="map-ui-button is-primary"
           >
-            <i class="fa-solid fa-pen-to-square mr-2" aria-hidden="true"></i>
+            <i class="fa-solid fa-pen-to-square submission-action-icon" aria-hidden="true"></i>
             Edit details
           </button>
 
@@ -549,7 +565,7 @@
             @click="submitFinalSuggestion"
             class="map-ui-button"
           >
-            <i class="fa-solid fa-rotate-right mr-2" aria-hidden="true"></i>
+            <i class="fa-solid fa-rotate-right submission-action-icon" aria-hidden="true"></i>
             Retry submission
           </button>
 
@@ -559,15 +575,12 @@
             @click="handleGoHome"
             class="map-ui-button"
           >
-            <i class="fa-solid fa-map-location-dot mr-2" aria-hidden="true"></i>
+            <i class="fa-solid fa-map-location-dot submission-action-icon" aria-hidden="true"></i>
             Go to browse
           </button>
         </div>
       </section>
-    </div></Teleport>
-    </component>
-    </Transition>
-    </Teleport>
+    </dialog></Teleport>
   </div>
 </template>
 
@@ -579,17 +592,10 @@ export default {
 
 <script setup>
 import { ref, reactive, computed, onMounted, onActivated, onDeactivated, onBeforeUnmount, watch, inject, nextTick } from 'vue';
-import { useRouter } from 'vue-router';
-import {
-  kCard,
-  kButton,
-  kPreloader,
-  kBadge,
-  kToast,
-  kPopover,
-  kSegmented,
-  kSegmentedButton,
-} from 'konsta/vue';
+import { onBeforeRouteLeave, useRouter } from 'vue-router';
+import AnchoredPopover from '../components/AnchoredPopover.vue';
+import LoadingIndicator from '../components/LoadingIndicator.vue';
+import ToastNotice from '../components/ToastNotice.vue';
 import {
   loadWizardDraft,
   saveWizardDraft,
@@ -606,6 +612,8 @@ import {
   generateSuggestionSummary,
 } from '../services/api';
 import { resizeImage } from '../services/image';
+import { isValidCoordinate } from '../services/geo';
+import { currentPosition } from '../services/geolocation.js';
 import { createSpeechRecorder } from '../services/speechRecognition';
 import { isDark } from '../services/theme';
 import MapTray from '../components/MapTray.vue';
@@ -615,20 +623,35 @@ import PhotoSlider from '../components/PhotoSlider.vue';
 import { browseMapInitialization, sharedBrowseMap } from '../services/sharedBrowseMap';
 import { reverseGeocodeWithGoogle } from '../services/googleMaps';
 import { createOptionalLocationThumbnail } from '../services/submissionThumbnail.js';
-import { restoreSubmissionPhotoBlob } from '../services/submissionPhoto.js';
+import { prepareSubmissionPhoto } from '../services/submissionPhoto.js';
 
 const router = useRouter();
 const workspace = inject(mapWorkspaceKey);
 const setSubmitting = inject('setSubmitting', () => {});
+const vModal = {
+  mounted: element => element.showModal(),
+  beforeUnmount: element => element.close(),
+};
 
 // Draft reactive state
 const draft = reactive(loadWizardDraft());
+const draftSaveState = ref('saved');
+const draftNotice = computed(() => {
+  if (draftSaveState.value === 'unavailable') return 'This browser could not save your draft. Keep this page open until you submit.';
+  if (draftSaveState.value === 'text-only') return 'Only the text and location could be saved. Keep this page open to include your photos.';
+  if (draft.photosOmitted === 'unreadable') return 'Some saved photos could not be restored. Check the photos and add any that are missing.';
+  if (draft.photosOmitted) return 'Your photos did not fit in the saved draft. Add them again or continue without them.';
+  return '';
+});
 const detailsInput = ref(null);
+const authorName = ref(null);
+const authorEmail = ref(null);
+const submitButton = ref(null);
 const submissionStage = ref(null);
 const photoModalOpen = ref(true);
 const photoFooterButtons = computed(() => [
   { label: 'Back', icon: 'arrow-left', onClick: prevStep },
-  { label: draft.photos?.length ? 'Next' : 'Skip photos', icon: 'arrow-right', onClick: nextStep },
+  { label: draft.photos?.length ? 'Next' : 'Skip photos', icon: 'arrow-right', disabled: isProcessingPhotos.value, onClick: continueFromPhotos },
 ]);
 const stepTransition = ref('map-tray');
 let trayHeightAnimation = null;
@@ -639,6 +662,7 @@ function freezeLeavingStep(element) {
 const stepThreeNextContainer = ref(null);
 const recordButton = ref(null);
 const autoImproveButton = ref(null);
+const autoImproveMenu = ref(null);
 const isAutoImproveOpen = ref(false);
 const recordingState = ref('idle');
 const hasStartedRecording = ref(false);
@@ -736,6 +760,7 @@ const activePhotoIndex = ref(0);
 const showPhotoLimitTooltip = ref(false);
 watch(() => draft.photos?.length, () => { showPhotoLimitTooltip.value = false; });
 const isPhotoLightboxOpen = ref(false);
+let photoTrigger = null;
 const lightboxPhotoIndex = ref(0);
 let lightboxPointerStart = null;
 const isProcessingPhotos = ref(false);
@@ -744,6 +769,8 @@ const photoError = ref('');
 
 // Step 4 Submission Progress Overlay State
 const showSubmissionOverlay = ref(false);
+const submissionDialog = ref(null);
+const outcomeUnknown = ref(false);
 const submissionStatus = ref('submitting');
 const submissionProgress = ref(0);
 const dynamicProgressMessage = ref('');
@@ -753,6 +780,22 @@ const submissionErrorMessage = ref('');
 const isSubmissionPreview = ref(false);
 const submissionPreviewTimers = [];
 const SUBMISSION_PREVIEW_DURATION_MS = 6000;
+
+// Match the existing tray close lock during a write. Never let history
+// navigation start another draft while this one can still clear its storage.
+onBeforeRouteLeave(() => !showSubmissionOverlay.value || isSubmissionPreview.value || submissionStatus.value !== 'submitting');
+watch(submissionStatus, async status => {
+  if (status === 'submitting') return;
+  await nextTick();
+  const panel = submissionDialog.value?.querySelector('.submission-status-panel');
+  const action = panel?.querySelector('button');
+  if (!action) return;
+  // On short screens focusing a button can scroll the outcome and any
+  // warning out of view. Start at the heading if the action is below the fold.
+  panel.scrollTop = 0;
+  const visible = action.getBoundingClientRect().bottom <= panel.getBoundingClientRect().bottom;
+  (visible ? action : panel.querySelector('h2'))?.focus({ preventScroll: true });
+}, { flush: 'post' });
 
 function closeSubmissionPreview() {
   if (!isSubmissionPreview.value) return;
@@ -822,7 +865,7 @@ function persistDraft() {
   if (draft.author) {
     setStoredAuthorProfile(draft.author);
   }
-  saveWizardDraft(draft);
+  draftSaveState.value = saveWizardDraft(draft);
 }
 
 function resizeDetailsInput(animate = true) {
@@ -854,7 +897,7 @@ function areSpeechTargetsVisible() {
   const visualViewport = window.visualViewport;
   const viewportTop = visualViewport?.offsetTop ?? 0;
   const viewportBottom = viewportTop + (visualViewport?.height ?? window.innerHeight);
-  const scrollContainer = detailsInput.value.closest('.overflow-y-auto');
+  const scrollContainer = detailsInput.value.closest('.map-tray-content');
   const scrollBounds = scrollContainer?.getBoundingClientRect();
   const visibleTop = Math.max(viewportTop, scrollBounds ? scrollBounds.top + scrollContainer.clientTop : viewportTop);
   const visibleBottom = Math.min(
@@ -871,21 +914,49 @@ function areSpeechTargetsVisible() {
 }
 
 function onDetailsInput() {
+  grammarError.value = '';
+  clarityError.value = '';
   resizeDetailsInput();
   persistDraft();
 }
 
 function toggleAutoImproveMenu() {
-  isAutoImproveOpen.value = !isAutoImproveOpen.value;
+  if (isAutoImproveOpen.value) isAutoImproveOpen.value = false;
+  else openAutoImproveMenu(0);
+}
+
+async function openAutoImproveMenu(index) {
+  isAutoImproveOpen.value = true;
+  await nextTick();
+  autoImproveMenu.value?.children[index]?.focus({ preventScroll: true });
+}
+
+function moveAutoImproveFocus(direction) {
+  const items = [...autoImproveMenu.value.children];
+  const index = items.indexOf(document.activeElement);
+  items[(index + direction + items.length) % items.length].focus({ preventScroll: true });
+}
+
+let assistanceRequest = 0;
+
+function resetAssistance() {
+  assistanceRequest++;
+  isGrammarLoading.value = false;
+  isClarityLoading.value = false;
+  grammarError.value = '';
+  clarityError.value = '';
 }
 
 async function handleFixGrammarAndSpelling() {
+  resetAssistance();
+  const request = assistanceRequest;
   isAutoImproveOpen.value = false;
-  grammarError.value = '';
   isGrammarLoading.value = true;
 
   try {
-    draft.details = await fixGrammarAndSpelling(draft.details || '');
+    const corrected = await fixGrammarAndSpelling(draft.details || '');
+    if (request !== assistanceRequest) return;
+    draft.details = corrected;
     persistDraft();
     await nextTick();
     resizeDetailsInput();
@@ -893,31 +964,41 @@ async function handleFixGrammarAndSpelling() {
       recordButton.value?.scrollIntoView({ block: 'end', behavior: 'auto' });
     }
   } catch (error) {
+    if (request !== assistanceRequest) return;
     grammarError.value = error instanceof Error ? error.message : 'Could not fix grammar and spelling. Please try again.';
   } finally {
-    isGrammarLoading.value = false;
+    if (request === assistanceRequest) {
+      isGrammarLoading.value = false;
+      focusDescriptionInput();
+    }
   }
 }
 
 async function handleImproveClarity() {
+  resetAssistance();
+  const request = assistanceRequest;
   isAutoImproveOpen.value = false;
-  clarityError.value = '';
   proposedRewrite.value = '';
   isClarityLoading.value = true;
 
   try {
-    proposedRewrite.value = await improveClarityAndStructure(draft.details || '');
+    const rewrite = await improveClarityAndStructure(draft.details || '');
+    if (request !== assistanceRequest) return;
+    proposedRewrite.value = rewrite;
     isRewriteModalOpen.value = true;
   } catch (error) {
+    if (request !== assistanceRequest) return;
     clarityError.value = error instanceof Error ? error.message : 'Could not improve clarity and structure. Please try again.';
+    focusDescriptionInput();
   } finally {
-    isClarityLoading.value = false;
+    if (request === assistanceRequest) isClarityLoading.value = false;
   }
 }
 
 function discardRewrite() {
   isRewriteModalOpen.value = false;
   proposedRewrite.value = '';
+  nextTick(() => autoImproveButton.value?.focus({ preventScroll: true }));
 }
 
 async function applyRewrite() {
@@ -927,6 +1008,7 @@ async function applyRewrite() {
   proposedRewrite.value = '';
   await nextTick();
   resizeDetailsInput();
+  detailsInput.value?.focus({ preventScroll: true });
   stepThreeNextContainer.value?.scrollIntoView({ block: 'end', behavior: 'auto' });
 }
 
@@ -961,7 +1043,10 @@ watch(() => draft.step, (step, previousStep) => {
   trayHeightAnimation = null;
   isAutoImproveOpen.value = false;
   if (step === 3) { nextTick(() => resizeDetailsInput(!changingContentTray)); focusDescriptionInput(); }
-  else speechRecorder.cancel();
+  else {
+    resetAssistance();
+    speechRecorder.cancel();
+  }
   if (changingContentTray && previousHeight != null) nextTick(() => {
     const tray = submissionStage.value?.element;
     if (!tray || draft.step !== step || !isSubmitViewActive || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -975,7 +1060,7 @@ watch(() => draft.step, (step, previousStep) => {
       if (trayHeightAnimation === animation) trayHeightAnimation = null;
     }).catch(() => {});
   });
-  if (step === 1) nextTick(() => { updatePinAndContinuePosition(); if (isSubmitViewActive) initMap(); });
+  if (step === 1 && !showSubmissionOverlay.value) nextTick(() => { updatePinAndContinuePosition(); if (isSubmitViewActive) initMap(); });
   else { removeMapLocationListeners(); locationUpdateSequence++; }
 }, { immediate: true });
 
@@ -985,7 +1070,7 @@ onActivated(() => {
   nextTick(resizeDetailsInput);
   window.addEventListener('resize', resizeDetailsInput);
   focusDescriptionInput();
-  workspace.registerSubmission({ draft, updateCoordinates, requestGpsLocation, dismissNested, saveDraft: persistDraft, editLocation: () => goToStep(1), nextStep });
+  workspace.registerSubmission({ draft, isLocating, updateCoordinates, requestGpsLocation, dismissNested, saveDraft: persistDraft, editLocation: () => goToStep(1), nextStep });
   initMap();
   document.addEventListener('visibilitychange', cancelHiddenRecording);
   window.addEventListener('pagehide', speechRecorder.cancel);
@@ -1001,6 +1086,13 @@ onActivated(() => {
 
 function deactivateSpeechRecorder() {
   closeSubmissionPreview();
+  resetAssistance();
+  if (showSubmissionOverlay.value) {
+    showSubmissionOverlay.value = false;
+    setSubmitting(false);
+  }
+  if (isPhotoLightboxOpen.value) closePhotoLightbox();
+  if (isRewriteModalOpen.value) discardRewrite();
   window.removeEventListener('keydown', handleSubmissionPreviewShortcut);
   isSubmitViewActive = false;
   photoModalOpen.value = false;
@@ -1031,32 +1123,35 @@ function goToStep(stepNumber) {
   draft.step = stepNumber;
   persistDraft();
   if (stepNumber === 1) {
-    nextTick(() => {
-      initMap();
-    });
+    // Describe and Review offset the camera to show the pin above the tray.
+    // Undo that framing when editing this pin, before binding Locate's idle
+    // listener. Starting a new idea from Browse still uses the Browse camera.
+    const { latitude, longitude } = draft.location;
+    if (map && isValidCoordinate(latitude, longitude)) {
+      map.setCenter({ lat: latitude, lng: longitude });
+    }
+    nextTick(initMap);
   }
 }
 
 function prevStep() {
-  if (draft.step > 1) {
-    draft.step -= 1;
-    persistDraft();
-    if (draft.step === 1) {
-      nextTick(() => {
-        initMap();
-      });
-    }
-  }
+  if (draft.step > 1) goToStep(draft.step - 1);
 }
 
 function nextStep() {
-  if (draft.step === 1 && map) {
-    const center = map.getCenter();
-    if (center) {
+  if (draft.step === 1) {
+    if (!workspace.mapUnavailable.value) {
+      const center = map?.getCenter();
+      if (!center || !isValidCoordinate(center.lat(), center.lng())) return;
       map.setCenter(center);
+      if (draft.location.latitude !== center.lat() || draft.location.longitude !== center.lng()) {
+        // A fast confirmation may precede the idle event and reverse lookup.
+        draft.location.address = '';
+      }
       draft.location.latitude = center.lat();
       draft.location.longitude = center.lng();
     }
+    if (!isValidCoordinate(draft.location?.latitude, draft.location?.longitude)) return;
   }
   if (draft.step === 2 && (draft.photos || []).length > 4) {
     photoError.value = 'Maximum 4 photos allowed. Remove extra photos to continue.';
@@ -1134,7 +1229,7 @@ function dismissNested() {
 }
 
 async function updateCoordinates(lat, lng, knownAddress = '') {
-  if (!isSubmitViewActive || draft.step !== 1) return;
+  if (!isSubmitViewActive || draft.step !== 1 || !isValidCoordinate(lat, lng)) return;
   const updateSequence = ++locationUpdateSequence;
   draft.location = draft.location || {};
   draft.location.latitude = Number(lat);
@@ -1144,6 +1239,7 @@ async function updateCoordinates(lat, lng, knownAddress = '') {
     draft.location.address = knownAddress;
   } else {
     draft.location.address = '';
+    persistDraft();
     try {
       const rev = await reverseGeocodeWithGoogle(lat, lng);
       if (updateSequence !== locationUpdateSequence) return;
@@ -1157,25 +1253,25 @@ async function updateCoordinates(lat, lng, knownAddress = '') {
 }
 
 function requestGpsLocation() {
-  if (!navigator.geolocation) return;
+  if (isLocating.value) return;
+  const request = locationUpdateSequence;
+  const current = () => isSubmitViewActive && draft.step === 1 && request === locationUpdateSequence;
+  const fail = () => {
+    isLocating.value = false;
+    if (current()) workspace.showGpsMessage('Could not find your location. Move the pin or search for an address.');
+  };
   isLocating.value = true;
-  navigator.geolocation.getCurrentPosition(
-    async (pos) => {
+  currentPosition().then(
+    async ({ lat, lng }) => {
       isLocating.value = false;
-      if (!isSubmitViewActive || draft.step !== 1) return;
-      const lat = pos.coords.latitude;
-      const lng = pos.coords.longitude;
+      if (!current()) return;
       if (map) {
         map.setCenter({ lat, lng });
         map.setZoom(16);
       }
       await updateCoordinates(lat, lng);
     },
-    (err) => {
-      isLocating.value = false;
-      console.warn('Geolocation error:', err);
-    },
-    { enableHighAccuracy: true, timeout: 8000 }
+    fail,
   );
 }
 
@@ -1208,15 +1304,18 @@ function openCameraPicker() {
   cameraInput.value?.click();
 }
 
-function openPhotoLightbox(index) {
+function openPhotoLightbox(index, trigger) {
+  photoTrigger = trigger;
   lightboxPhotoIndex.value = index;
   isPhotoLightboxOpen.value = true;
-  nextTick(() => document.querySelector('[role="dialog"][aria-label="Photo preview"]')?.focus());
 }
 
 function closePhotoLightbox() {
   isPhotoLightboxOpen.value = false;
   lightboxPointerStart = null;
+  const trigger = photoTrigger;
+  photoTrigger = null;
+  nextTick(() => trigger?.focus({ preventScroll: true }));
 }
 
 function navigateLightbox(direction) {
@@ -1242,9 +1341,15 @@ function updatePhotoCaption(index, caption) {
   persistDraft();
 }
 
+function continueFromPhotos() {
+  if (isProcessingPhotos.value || draft.step !== 2) return;
+  delete draft.photosOmitted;
+  nextStep();
+}
+
 async function handleFilesSelected(event) {
   const files = Array.from(event.target.files || []);
-  if (files.length === 0) return;
+  if (files.length === 0 || isProcessingPhotos.value) return;
 
   photoError.value = '';
   isPhotoToastDismissed.value = false;
@@ -1259,12 +1364,18 @@ async function handleFilesSelected(event) {
   }
 
   const filesToProcess = files.slice(0, remainingSlots);
-  if (files.length > remainingSlots) photoError.value = 'Maximum 4 photos allowed. Only the first available photos were added.';
+  let failed = 0;
   isProcessingPhotos.value = true;
 
   try {
     for (const file of filesToProcess) {
-      const processed = await resizeImage(file);
+      let processed;
+      try {
+        processed = await resizeImage(file);
+      } catch {
+        failed++;
+        continue;
+      }
       draft.photos.push({
         id: `photo-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         dataUrl: processed.dataUrl,
@@ -1272,13 +1383,15 @@ async function handleFilesSelected(event) {
         caption: '',
         name: file.name,
       });
+      persistDraft();
       await nextTick();
       activePhotoIndex.value = draft.photos.length - 1;
       photoSlider.value?.scrollToPhoto(activePhotoIndex.value);
     }
-    persistDraft();
-  } catch (err) {
-    photoError.value = 'Failed to process images: ' + (err.message || 'Unknown error');
+    photoError.value = [
+      failed ? `${failed} ${failed === 1 ? 'photo' : 'photos'} could not be added. Try a different image.` : '',
+      files.length > remainingSlots ? 'Maximum 4 photos allowed. Extra files were skipped.' : '',
+    ].filter(Boolean).join(' ');
   } finally {
     isProcessingPhotos.value = false;
     event.target.value = '';
@@ -1324,13 +1437,34 @@ function validateStep4() {
 }
 
 async function submitFinalSuggestion() {
+  if (draft.step !== 4 || isProcessingPhotos.value || (showSubmissionOverlay.value && submissionStatus.value !== 'failed')) return;
+  const { latitude, longitude } = draft.location;
+  if (!isValidCoordinate(latitude, longitude)) {
+    goToStep(1);
+    return;
+  }
+  if (draft.photosOmitted) {
+    goToStep(2);
+    return;
+  }
   if ((draft.photos || []).length > 4) {
     photoError.value = 'Maximum 4 photos allowed. Remove extra photos to continue.';
     goToStep(2);
     return;
   }
-  if (!validateStep4()) return;
+  if (!hasEnoughDetailsWords.value) {
+    goToStep(3);
+    return;
+  }
+  if (!validateStep4()) {
+    await nextTick();
+    const field = errors.authorName ? authorName.value : authorEmail.value;
+    field?.focus({ preventScroll: true });
+    field?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    return;
+  }
 
+  outcomeUnknown.value = false;
   setSubmitting(true);
   showSubmissionOverlay.value = true;
   submissionStatus.value = 'submitting';
@@ -1340,24 +1474,33 @@ async function submitFinalSuggestion() {
 
   try {
     const uploadedPhotos = [];
-    const location = {
-      latitude: Number(draft.location?.latitude ?? 32.7767),
-      longitude: Number(draft.location?.longitude ?? -96.7970),
-    };
+    const location = { latitude, longitude };
+    // Validate the entire draft before signing or sending any files. A later
+    // damaged attachment must not leave public uploads from an earlier one.
+    const photosToUpload = [];
+    for (const photo of draft.photos || []) {
+      photosToUpload.push(await prepareSubmissionPhoto(photo, photosToUpload.length + 1));
+    }
 
     if (!import.meta.env.DEV) {
-      dynamicProgressMessage.value = 'Preparing location diagram renderer…';
-      const [{ fetchLocationData }, { generateVersionTwoLocationDiagram }, { railCatalog }] = await Promise.all([
-        import('../services/liveLocationData'),
-        import('../services/locationDiagramVersionTwo'),
-        import('../services/railCatalog'),
-      ]);
-      dynamicProgressMessage.value = 'Generating location thumbnail…';
+      dynamicProgressMessage.value = 'Preparing a map preview…';
       const thumbnail = await createOptionalLocationThumbnail({
-        acquire: () => fetchLocationData({ lat: location.latitude, lon: location.longitude }, {
-          onProgress: (message) => { dynamicProgressMessage.value = message; },
-        }),
-        render: ({ data }) => generateVersionTwoLocationDiagram(data, { ...data.center, railCatalog }).svg,
+        acquire: async signal => {
+          const [{ fetchLocationData }, { generateVersionTwoLocationDiagram }, { railCatalog }] = await Promise.all([
+            import('../services/liveLocationData'),
+            import('../services/locationDiagramVersionTwo'),
+            import('../services/railCatalog'),
+          ]);
+          signal.throwIfAborted();
+          // Leave time for the secondary provider within the preview budget
+          // even if the primary accepts a request but never responds.
+          const { data } = await fetchLocationData({ lat: location.latitude, lon: location.longitude }, {
+            signal, requestTimeoutMs: 3500,
+          });
+          return { data, generateVersionTwoLocationDiagram, railCatalog };
+        },
+        render: ({ data, generateVersionTwoLocationDiagram, railCatalog }) =>
+          generateVersionTwoLocationDiagram(data, { ...data.center, railCatalog }).svg,
         upload: async (svg) => {
           submissionProgress.value = 15;
           dynamicProgressMessage.value = 'Uploading location thumbnail…';
@@ -1376,8 +1519,6 @@ async function submitFinalSuggestion() {
       if (thumbnail) uploadedPhotos.push(thumbnail);
     }
 
-    const photosToUpload = (draft.photos || []).filter((p) => p.blob || p.url || p.dataUrl);
-
     if (photosToUpload.length > 0) {
       const stepPercent = 60 / photosToUpload.length;
 
@@ -1386,14 +1527,15 @@ async function submitFinalSuggestion() {
         submissionProgress.value = Math.round(15 + i * stepPercent);
         dynamicProgressMessage.value = `Uploading photo ${i + 1} of ${photosToUpload.length}...`;
 
-        const photoBlob = await restoreSubmissionPhotoBlob(p);
-
+        const photoBlob = p.blob;
+        const extension = photoBlob.type.split('/')[1];
+        const basename = (typeof p.name === 'string' && p.name.replace(/\.[^/.]+$/, '')) || `photo-${i + 1}`;
         const { uploadUrl, publicUrl } = await requestPhotoUploadUrl({
-          contentType: 'image/webp',
-          filename: p.name || `photo-${i + 1}.webp`,
+          contentType: photoBlob.type,
+          filename: `${basename}.${extension}`,
         });
 
-        await uploadPhotoBinary(uploadUrl, photoBlob, 'image/webp');
+        await uploadPhotoBinary(uploadUrl, photoBlob, photoBlob.type);
 
         uploadedPhotos.push({
           url: publicUrl,
@@ -1428,26 +1570,30 @@ async function submitFinalSuggestion() {
       },
       location: {
         ...location,
-        address: draft.location?.address || 'Dallas, TX',
+        address: draft.location.address || `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`,
         ...(draft.location?.description ? { description: draft.location.description } : {})
       },
     };
 
     const created = await createSuggestion(payload);
-    createdSuggestionId.value = created.id || created._id || 'mock-sug-12345';
-    workspace.refreshData().catch(error => console.warn('Could not refresh suggestions:', error));
+    createdSuggestionId.value = created.id ?? created._id;
+    Promise.resolve().then(() => workspace.refreshData()).catch(error => console.warn('Could not refresh suggestions:', error));
 
     submissionProgress.value = 100;
     submissionStatus.value = 'success';
     dynamicProgressMessage.value = 'Submission complete!';
 
     clearWizardDraft();
+    draftSaveState.value = 'saved';
     Object.assign(draft, getInitialDraft());
   } catch (err) {
     console.error('Submission failed:', err);
     submissionStatus.value = 'failed';
+    outcomeUnknown.value = Boolean(err.outcomeUnknown);
     submissionErrorMessage.value = err.message || 'Unknown network error';
-    dynamicProgressMessage.value = `Submission failed: ${submissionErrorMessage.value}`;
+    dynamicProgressMessage.value = outcomeUnknown.value
+      ? 'The server may have saved your idea. Check Browse before retrying to avoid posting it twice.'
+      : `Submission failed: ${submissionErrorMessage.value}`;
   }
 }
 
@@ -1455,7 +1601,7 @@ function handleViewSuggestion(id) {
   setSubmitting(false);
   showSubmissionOverlay.value = false;
   if (id) {
-    router.push(`/suggestion/${id}`);
+    router.push(`/suggestion/${encodeURIComponent(id)}`);
   } else {
     router.push('/browse');
   }
@@ -1464,11 +1610,15 @@ function handleViewSuggestion(id) {
 function handleEditDetails() {
   setSubmitting(false);
   showSubmissionOverlay.value = false;
+  nextTick(() => submitButton.value?.focus({ preventScroll: true }));
 }
 
 function handleGoHome() {
   setSubmitting(false);
   showSubmissionOverlay.value = false;
+  // The workspace persists across routes. A lost response may still have
+  // created the idea, so let people check an up-to-date list before retrying.
+  if (outcomeUnknown.value) workspace.refreshData(true);
   router.push('/');
 }
 

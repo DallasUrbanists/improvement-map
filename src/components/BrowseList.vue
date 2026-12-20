@@ -13,7 +13,7 @@
       <template #section>
         <slot name="status" />
         <ul class="browse-list" :data-theme="theme" :data-variant="variant">
-          <IdeaRowContent
+          <IdeaSummaryRow
             v-for="item in items"
             :key="item.id"
             :id="item.id"
@@ -35,9 +35,9 @@
                 @toggle="$emit('bookmark-toggle', { item, bookmarked: !item.bookmarked })"
               />
             </template>
-          </IdeaRowContent>
+          </IdeaSummaryRow>
         </ul>
-        <slot v-if="!items.length" name="empty">
+        <slot v-if="!items.length && showEmpty" name="empty">
           <div class="browse-list__empty" role="status">No ideas to show.</div>
         </slot>
       </template>
@@ -49,7 +49,7 @@
 <script setup>
 import BookmarkToggle from './BookmarkToggle.vue';
 import FloatingModal from './FloatingModal.vue';
-import IdeaRowContent from './IdeaRowContent.vue';
+import IdeaSummaryRow from './IdeaSummaryRow.vue';
 import TabNavigation from './TabNavigation.vue';
 
 /** Presentational browse list in a modal with parent-controlled sorting and bookmark state. Row navigation emits idea-click. */
@@ -58,8 +58,10 @@ defineProps({
   items: { type: Array, default: () => [] },
   theme: { type: String, default: undefined, validator: value => value === undefined || ['light', 'dark'].includes(value) },
   variant: { type: String, default: 'neutral', validator: value => ['neutral', 'primary', 'secondary'].includes(value) },
-  /** Surface level used by the modal, header, tabbar, list section and neutral idea rows. */
+  /** Surface level used by the modal, header, tabs toolbar, list section and neutral idea rows. */
   surfaceLevel: { type: Number, default: 1, validator: value => value === null || (Number.isInteger(value) && value >= 0 && value <= 5) },
+  /** Hide the empty state while the parent is loading or showing an error. */
+  showEmpty: { type: Boolean, default: true },
 });
 const open = defineModel('open', { type: Boolean, default: true });
 const sortIndex = defineModel('sortIndex', { type: Number, default: 0 });

@@ -10,7 +10,7 @@ const surfaceLevelAttribute = level => isTransparent(level) ? 'transparent' : St
 const sampleContent = '<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio. Praesent libero.</p><p>Sed cursus ante dapibus diam. Sed nisi. Nulla quis sem at nibh elementum imperdiet.</p>';
 
 export default {
-  title: 'CONTAINERS/Contained Section',
+  title: 'Components/Containers/ContainedSection',
   component: ContainedSection,
   args: { surfaceLevel: 1, padded: true, content: sampleContent },
   argTypes: {

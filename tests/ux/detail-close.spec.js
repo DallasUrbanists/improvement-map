@@ -4,13 +4,13 @@ for (const motion of ['no-preference', 'reduce']) {
   test(`closing details to map retains the camera with ${motion} motion`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: motion });
     await page.goto('/?view=map');
-    await expect(page.locator('.map-search-panel')).toBeVisible();
+    await expect(page.locator('.address-bar')).toBeVisible();
     await page.evaluate(async () => {
       const { default: router } = await import('/src/router/index.js');
       await router.push('/suggestion/1');
     });
-    const tray = page.locator('.submission-detail-tray');
-    await expect(tray).toHaveAttribute('aria-busy', 'false');
+    const tray = page.locator('.idea-tray');
+    await expect(tray).not.toHaveAttribute('aria-busy', 'true');
     await expect(page.locator('.detail-description')).not.toHaveClass(/detail-description-revealing/);
     const before = await page.evaluate(async () => {
       const { sharedBrowseMap } = await import('/src/services/sharedBrowseMap.js');
@@ -24,7 +24,7 @@ for (const motion of ['no-preference', 'reduce']) {
       }, { once: true, capture: true });
       return { ...map.getCenter().toJSON(), zoom: map.getZoom() };
     });
-    await page.getByRole('button', { name: 'Close Idea details', exact: true }).focus();
+    await page.getByRole('button', { name: 'Close idea', exact: true }).focus();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/?\?view=map$/);
     await expect(tray).toHaveCount(0);
@@ -42,17 +42,17 @@ for (const motion of ['no-preference', 'reduce']) {
     await page.emulateMedia({ reducedMotion: motion });
     await page.goto('/?view=map');
     await page.getByRole('button', { name: 'List', exact: true }).click();
-    const card = page.locator('[data-suggestion-id="1"]');
+    const card = page.locator('[data-idea-id="1"]');
     await card.click();
-    const tray = page.locator('.submission-detail-tray');
-    await expect(tray).toHaveAttribute('aria-busy', 'false');
+    const tray = page.locator('.idea-tray');
+    await expect(tray).not.toHaveAttribute('aria-busy', 'true');
     await expect(page.locator('.detail-description')).not.toHaveClass(/detail-description-revealing/);
     await page.evaluate(async () => {
       const { default: router } = await import('/src/router/index.js');
       // Keep the outgoing route mounted long enough to flush queued framing.
       // Closing must suppress that work even when a navigation guard is slow.
       router.beforeEach(async (to, from) => {
-        if (from.name === 'SubmissionDetail' && to.name === 'Browse') {
+        if (from.name === 'Idea' && to.name === 'Browse') {
           await new Promise(resolve => setTimeout(resolve, 100));
         }
       });
@@ -75,7 +75,7 @@ for (const motion of ['no-preference', 'reduce']) {
           return original.apply(this, args);
         };
       }
-      const tray = document.querySelector('.submission-detail-tray');
+      const tray = document.querySelector('.idea-tray');
       const sample = () => {
         if (!tray.isConnected) return;
         window.__closeOpacity.push(Number(getComputedStyle(tray).opacity));
@@ -84,7 +84,7 @@ for (const motion of ['no-preference', 'reduce']) {
       sample();
     });
     // Keyboard activation avoids the separate pointer-down camera interruption.
-    await page.getByRole('button', { name: 'Close Idea details', exact: true }).focus();
+    await page.getByRole('button', { name: 'Close idea', exact: true }).focus();
     await page.keyboard.press('Enter');
     await expect(tray).toHaveCount(0);
     await expect(card).toBeFocused();

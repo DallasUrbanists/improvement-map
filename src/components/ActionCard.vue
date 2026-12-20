@@ -1,6 +1,6 @@
 <template>
   <article class="action-card" :class="{ 'action-expired': expired }" :data-action-key="action.key" :aria-label="action.summary">
-    <component :is="inMyActions ? 'h2' : 'h3'" class="font-semibold">{{ action.summary }}</component>
+    <component :is="inMyActions ? 'h2' : 'h3'" class="action-card__heading">{{ action.summary }}</component>
     <p v-if="hidden" class="secondary-copy">Hidden recommendation</p>
     <p v-if="action.expirationDate" class="secondary-copy">{{ expired ? 'Expired' : 'Expires' }} {{ expiration }}</p>
     <p v-if="action.instructions && !compact" class="action-preview">{{ action.instructions }}</p>
@@ -12,9 +12,9 @@
     </div>
     <DetailSheet v-model="detailsOpen" title="Action details">
       <div class="actions-panel">
-        <h3 class="font-semibold">{{ action.summary }}</h3>
+        <h3 class="action-card__heading">{{ action.summary }}</h3>
         <p v-if="action.expirationDate" class="secondary-copy">{{ expired ? 'Expired' : 'Expires' }} {{ expiration }}</p>
-        <p v-if="action.instructions" class="whitespace-pre-line">{{ action.instructions }}</p>
+      <p v-if="action.instructions" class="action-card__instructions">{{ action.instructions }}</p>
         <a v-if="source" :href="source" target="_blank" rel="noopener noreferrer" class="action-button action-primary">View source ↗</a>
         <p v-if="action.reason"><strong>Why:</strong> {{ action.reason }}</p>
         <p v-if="action.status">Status: {{ action.status }}</p>

@@ -1,12 +1,12 @@
 <template>
-  <BigCircleButton v-bind="$attrs" icon="list-ul" label="List" :theme="isDark ? 'dark' : 'light'"
+  <ActionButton v-bind="$attrs" class="map-list-fab" presentation="circle-label" icon="list-ul" label="List" :theme="isDark ? 'dark' : 'light'"
     :aria-pressed="isBrowse && modelValue === 'list'" @click="browseList" />
   <Teleport to="body">
-    <AppMenu v-model:open="menuOpen" :theme="isDark ? 'dark' : 'light'" @item-click="handleAppMenuItemClick" />
+    <AppMenu :open="menuOpen" :theme="isDark ? 'dark' : 'light'" @update:open="onMenuToggle" @item-click="handleAppMenuItemClick" />
   </Teleport>
   <Teleport to="body">
     <FloatingModal :surface-level="2" v-model:open="markerSettingsOpen" class="map-settings-modal" label="Map settings" form-factor="tall" position="center" blocking
-      :theme="isDark ? 'dark' : 'light'" :header-buttons="[{ type: 'text', label: 'Reset to default', 'aria-label': `Reset ${settingsTab} settings` }]"
+      :theme="isDark ? 'dark' : 'light'" :header-buttons="[{ type: 'text', label: 'Reset to default', 'aria-label': `Reset to default for ${settingsTab}` }]"
       @header-button-click="settingsTab === 'markers' ? resetMarkerSettings() : setRailThickness(DEFAULT_RAIL_THICKNESS)" @backdrop-click="closeMarkerSettings">
       <div class="settings-tabs" role="group" aria-label="Settings category"><button class="action-button" :aria-pressed="settingsTab === 'markers'" @click="settingsTab = 'markers'">Markers</button><button class="action-button" :aria-pressed="settingsTab === 'rail'" @click="settingsTab = 'rail'">Rail</button></div>
       <div v-show="settingsTab === 'markers'" class="marker-settings-panel">
@@ -14,7 +14,7 @@
           <label for="map-marker-threshold">Show markers at zoom</label>
           <div class="map-marker-threshold-control">
             <input id="map-marker-threshold" type="range" min="1" max="20" step="1" :value="markerZoomThreshold"
-              aria-label="Marker threshold zoom level" @input="$emit('update:markerZoomThreshold', Number($event.target.value))" />
+              @input="$emit('update:markerZoomThreshold', Number($event.target.value))" />
             <output for="map-marker-threshold">{{ markerZoomThreshold }}</output>
           </div>
           <small>Heatmap below zoom {{ markerZoomThreshold }}.</small>
@@ -25,7 +25,7 @@
           <label for="map-marker-spotlight-size">Selected marker highlight</label>
           <div class="map-marker-threshold-control">
             <input id="map-marker-spotlight-size" type="range" min="48" max="480" step="4" :value="markerSpotlightSize"
-              aria-label="Marker spotlight diameter" :aria-valuetext="`${markerSpotlightSize} pixels diameter`"
+              :aria-valuetext="`${markerSpotlightSize} pixels diameter`"
               @input="$emit('update:markerSpotlightSize', Number($event.target.value))" />
             <output for="map-marker-spotlight-size">{{ markerSpotlightSize }} px</output>
           </div>
@@ -52,7 +52,7 @@
           <label for="map-marker-pulse-scale">Pulse scale</label>
           <div class="map-marker-threshold-control">
             <input id="map-marker-pulse-scale" type="range" min="1" max="2" step="0.05" :value="markerPulseScale"
-              aria-label="Marker pulse maximum scale" :aria-valuetext="`${markerPulseScale.toFixed(2)} times normal size`"
+              :aria-valuetext="`${markerPulseScale.toFixed(2)} times normal size`"
               @input="$emit('update:markerPulseScale', Number($event.target.value))" />
             <output for="map-marker-pulse-scale">×{{ markerPulseScale.toFixed(2) }}</output>
           </div>
@@ -77,7 +77,7 @@
           <label for="map-marker-bob-angle">Rotational bobbing</label>
           <div class="map-marker-threshold-control">
             <input id="map-marker-bob-angle" type="range" min="0" max="12" step="1" :value="markerBobAngle"
-              aria-label="Marker rotational bob angle" :aria-valuetext="markerBobAngle ? `${markerBobAngle} degrees` : 'Off'"
+              :aria-valuetext="markerBobAngle ? `${markerBobAngle} degrees` : 'Off'"
               @input="$emit('update:markerBobAngle', Number($event.target.value))" />
             <output for="map-marker-bob-angle">{{ markerBobAngle ? `±${markerBobAngle}°` : 'Off' }}</output>
           </div>
@@ -86,7 +86,7 @@
           <label for="map-marker-spotlight-feather">Highlight softness</label>
           <div class="map-marker-threshold-control">
             <input id="map-marker-spotlight-feather" type="range" min="0" max="96" step="1" :value="markerSpotlightFeather"
-              aria-label="Marker spotlight feather width" :aria-valuetext="`${markerSpotlightFeather} pixels`"
+              :aria-valuetext="`${markerSpotlightFeather} pixels`"
               @input="$emit('update:markerSpotlightFeather', Number($event.target.value))" />
             <output for="map-marker-spotlight-feather">{{ markerSpotlightFeather }} px</output>
           </div>
@@ -108,7 +108,7 @@
               @input="$emit('update:heatmapRadius', Number($event.target.value))" />
             <output for="map-heatmap-radius">{{ heatmapRadius }} px</output>
           </div>
-          <small>Larger radius blends suggestions across a wider area.</small>
+          <small>Larger radius blends ideas across a wider area.</small>
         </div>
         </details>
       </div>
@@ -132,7 +132,7 @@
 import { computed, ref, useId, watch, onDeactivated, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppMenu from './AppMenu.vue';
-import BigCircleButton from './BigCircleButton.vue';
+import ActionButton from './ActionButton.vue';
 import FloatingModal from './FloatingModal.vue';
 import { railThickness, setRailThickness, DEFAULT_RAIL_THICKNESS } from '../services/railSettings.js';
 import { DEFAULT_MARKER_SETTINGS } from '../services/storage.js';
@@ -200,6 +200,10 @@ async function openMarkerSettings(returnFocus = null) {
   markerSettingsOpen.value = true;
 }
 function closeMarkerSettings() { markerSettingsOpen.value = false; }
+function onMenuToggle(open) {
+  menuOpen.value = open;
+  if (!open) document.querySelector('.address-bar__menu')?.focus({ preventScroll: true });
+}
 function openTray(path) {
   menuOpen.value = false;
   document.querySelector('.address-bar__menu')?.focus({ preventScroll: true });
@@ -223,5 +227,5 @@ function browseList() {
 }
 watch(() => route.fullPath, () => { menuOpen.value = false; closeMarkerSettings(); });
 onDeactivated(() => { menuOpen.value = false; closeMarkerSettings(); });
-defineExpose({ openMarkerSettings, closeMarkerSettings, toggleMenu: () => { menuOpen.value = !menuOpen.value; }, menuIsOpen: menuOpen });
+defineExpose({ openMarkerSettings, closeMarkerSettings, toggleMenu: () => onMenuToggle(!menuOpen.value), menuIsOpen: menuOpen });
 </script>

@@ -19,7 +19,10 @@
 
       <section class="remote-idea-results" aria-label="Public improvement ideas">
         <p v-if="loading" class="presentation-muted" role="status">Loading ideas…</p>
-        <p v-else-if="error" class="presentation-error" role="alert">{{ error }}</p>
+        <div v-else-if="error" class="presentation-error">
+          <p role="alert">{{ error }}</p>
+          <button type="button" class="presentation-button" @click="loadCatalog">Retry loading ideas</button>
+        </div>
         <p v-else-if="ideaResults.length === 0" class="presentation-muted">No ideas match these search and filter settings.</p>
         <article v-for="idea in ideaResults" :key="idea.id" class="remote-idea-result">
           <span class="remote-quick-list-emoji" aria-hidden="true">{{ submissionEmoji(idea.emoji) }}</span>
@@ -33,7 +36,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onBeforeUnmount, watch } from 'vue';
+import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { bookmarks } from '../services/bookmarks.js';
 import { submissionEmoji } from '../services/emojiMapMarker.js';
@@ -42,9 +45,11 @@ import { enqueuePresentationChanges, ensurePresentationCatalog, presentationSess
 
 const router = useRouter();
 const finder = session.finder;
-const loading = computed(() => !session.catalogLoaded);
+const loading = ref(false);
+const error = ref('');
 let placeTimer = null;
 let requestId = 0;
+let selectionId = 0;
 const placeResults = computed(() => finder.placeResults);
 const savedIds = computed(() => new Set(bookmarks.value.map(entry => String(entry.suggestion.id))));
 function distance(idea) {
@@ -67,13 +72,13 @@ const ideaResults = computed(() => {
   else values.sort((a, b) => Date.parse(b.creationDate || '') - Date.parse(a.creationDate || '') || String(a.id).localeCompare(String(b.id)));
   return values;
 });
-const error = computed(() => session.catalogLoaded && !session.catalog.length && session.error ? session.error : '');
 const placeError = computed(() => finder.placeError || '');
 watch(() => finder.query, value => {
   clearTimeout(placeTimer);
   finder.placeError = '';
+  finder.placeResults = [];
   const sequence = ++requestId;
-  if (value.trim().length < 2) { finder.placeResults = []; return; }
+  if (value.trim().length < 2) return;
   placeTimer = setTimeout(async () => {
     try {
       const results = await searchAddressWithGoogle(value.trim());
@@ -83,23 +88,32 @@ watch(() => finder.query, value => {
 }, { immediate: true });
 
 async function selectPlace(place) {
+  const sequence = ++requestId;
   try {
     const resolved = Number.isFinite(place.latitude) && Number.isFinite(place.longitude)
       ? place : await resolveGooglePlace(place.placeId || place.displayName);
+    if (sequence !== requestId) return;
     if (!resolved || !Number.isFinite(resolved.latitude) || !Number.isFinite(resolved.longitude)) throw new Error('That place could not be located.');
     enqueuePresentationChanges({ mode: 'map', camera: { latitude: resolved.latitude, longitude: resolved.longitude, zoom: 16 } }, { immediate: true });
     finder.placeError = '';
-  } catch (problem) { finder.placeError = problem?.message || 'That place could not be located.'; }
+  } catch (problem) { if (sequence === requestId) finder.placeError = problem?.message || 'That place could not be located.'; }
 }
 async function present(id) {
+  const sequence = ++selectionId;
+  requestId++;
   try {
-    await selectPresentationIdea(id);
-    await router.push({ name: 'RemoteController' });
-  } catch (problem) { finder.placeError = problem?.message || 'This idea could not be presented.'; }
+    const selected = await selectPresentationIdea(id);
+    if (selected && sequence === selectionId) await router.push({ name: 'RemoteController' });
+  } catch (problem) { if (sequence === selectionId) finder.placeError = problem?.message || 'This idea could not be presented.'; }
 }
-onMounted(async () => {
+async function loadCatalog() {
+  if (loading.value) return;
+  loading.value = true;
+  error.value = '';
   try { await ensurePresentationCatalog(); }
-  catch (problem) { finder.placeError = problem?.message || 'Ideas could not be loaded.'; }
-});
-onBeforeUnmount(() => { clearTimeout(placeTimer); requestId++; });
+  catch { error.value = 'Ideas could not be loaded. Check your connection and try again.'; }
+  finally { loading.value = false; }
+}
+onMounted(loadCatalog);
+onBeforeUnmount(() => { clearTimeout(placeTimer); requestId++; selectionId++; });
 </script>

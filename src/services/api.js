@@ -1,18 +1,43 @@
 import { getCachedSuggestions, setCachedSuggestions } from './storage';
 import { useAuth } from './firebase.js';
 import { API_BASE_URL } from './apiBaseUrl.js';
+import { withDeadline } from './deadline.js';
+import { normalizeSuggestion, normalizedSuggestions } from './suggestionData.js';
 
 export { API_BASE_URL };
 
 const API_KEY = import.meta.env.VITE_API_KEY;
 
 export async function apiHeaders(headers = {}) {
+  try {
+    return await withDeadline(15000, 'Browser verification timed out. Please try again.', () => prepareHeaders(headers));
+  } catch (error) {
+    if (error.name === 'TimeoutError') error.verificationFailed = true;
+    throw error;
+  }
+}
+
+async function prepareHeaders(headers) {
   const { waitForReady, getToken, getAppCheckToken, authVersion } = useAuth();
   // Initial auth restoration is expected, rather than an identity change mid-request.
   await waitForReady();
   const version = authVersion.value;
   const token = await getToken();
-  const appCheckToken = await getAppCheckToken();
+  let appCheckToken;
+  try {
+    appCheckToken = await getAppCheckToken();
+  } catch (cause) {
+    // Verification providers can throttle retries. Avoid exposing raw SDK
+    // errors or implying that a request reached the ideas service.
+    const blocked = ['appCheck/initial-throttle', 'appCheck/throttled'].includes(cause?.code)
+      && [403, 404].includes(Number(cause.customData?.httpStatus));
+    const message = blocked
+      ? 'This browser could not be verified. Verification is temporarily blocked. Try later or use another browser.'
+      : 'This browser could not be verified. Please try again in a few minutes.';
+    throw Object.assign(new Error(message, { cause }), {
+      verificationFailed: true,
+    });
+  }
   if (version !== authVersion.value) throw Object.assign(new Error('Authentication changed. Please try again.'), { status: 401 });
   return {
     ...headers,
@@ -25,10 +50,12 @@ export async function apiHeaders(headers = {}) {
 // In-memory cache
 let suggestionsCache = null;
 let suggestionsCacheTimestamp = 0;
+let listRequest = 0;
 const CACHE_TTL_MS = 25000; // 25 seconds TTL
 const SUGGESTIONS_TIMEOUT_MS = 15000;
 
 const itemCache = new Map();
+let latestReceipt = null;
 
 // Sample mock items for demo / fallback when offline or CORS blocked during local dev
 const SEED_SUGGESTIONS = [
@@ -122,41 +149,8 @@ const SEED_SUGGESTIONS = [
 
 // Pre-seed itemCache with demo suggestions
 SEED_SUGGESTIONS.forEach(item => {
-  itemCache.set(item.id, item);
+  itemCache.set(String(item.id), item);
 });
-
-/**
- * Normalize suggestion object
- */
-function normalizeSuggestion(item) {
-  if (!item) return null;
-  const id = item.id || item._id || item.docId || String(Math.random());
-  const content = item.content || {
-    summary: item.summary || 'Civic Improvement Suggestion',
-    details: item.details || '',
-    photos: item.photos || []
-  };
-  const location = item.location || {
-    latitude: item.latitude,
-    longitude: item.longitude,
-    address: item.address || '',
-    description: item.locationDescription || item.description || ''
-  };
-  const author = item.author || {
-    name: item.authorName || 'Anonymous Contributor',
-    email: item.authorEmail || ''
-  };
-  const createdAt = item.createdAt || item.timestamp || item.created_at || new Date().toISOString();
-
-  return {
-    ...item,
-    id,
-    author,
-    content,
-    location,
-    createdAt
-  };
-}
 
 /**
  * Fetch all suggestions with caching and fallback
@@ -169,54 +163,49 @@ export async function getSuggestions(forceRefresh = false, { strict = false } = 
     return suggestionsCache;
   }
 
-  let timeoutId;
+  const request = ++listRequest;
   try {
     // A cold App Check initialization can take several seconds. Give the API
     // its own time budget only once credentials are ready.
     const headers = await apiHeaders({ 'Accept': 'application/json' });
-    const controller = new AbortController();
-    timeoutId = setTimeout(() => controller.abort(), SUGGESTIONS_TIMEOUT_MS);
-
-    const response = await fetch(`${API_BASE_URL}/api/public-improvements/suggestions`, {
-      method: 'GET',
-      headers,
-      signal: controller.signal
+    const payload = await withDeadline(SUGGESTIONS_TIMEOUT_MS, 'Loading ideas timed out.', async signal => {
+      const response = await fetch(`${API_BASE_URL}/api/public-improvements/suggestions`, { headers, signal });
+      if (!response.ok) throw new Error(`API returned HTTP ${response.status}`);
+      return response.json();
     });
 
-    if (!response.ok) {
-      throw new Error(`API returned HTTP ${response.status}`);
-    }
-
-    const payload = await response.json();
-    const items = Array.isArray(payload) ? payload : (payload.data || payload.items || payload.suggestions || []);
-    
-    const normalized = items.map(normalizeSuggestion);
+    const items = Array.isArray(payload) ? payload : (payload?.data ?? payload?.items ?? payload?.suggestions);
+    if (!Array.isArray(items)) throw new Error('The ideas response was not a list.');
+    const normalized = normalizedSuggestions(items);
+    if (items.length && !normalized.length) throw new Error('No valid ideas in the response.');
 
     // Merge with any demo seeds if empty
     const result = normalized.length > 0 ? normalized : SEED_SUGGESTIONS;
 
+    // A slower request must not roll back a newer Retry or completed save.
+    if (request !== listRequest) return result;
     suggestionsCache = result;
-    suggestionsCacheTimestamp = now;
+    suggestionsCacheTimestamp = Date.now();
     setCachedSuggestions(result);
 
-    // Populate itemCache
+    // The API returns numbers, routes supply strings. Rebuild this index so
+    // an idea removed from a refreshed public list does not linger in memory.
+    itemCache.clear();
     result.forEach(item => {
-      itemCache.set(item.id, item);
+      itemCache.set(String(item.id), item);
     });
+    // A refresh just after a save can precede the list index update. Keep the
+    // author's short-lived receipt available to the success screen only.
+    if (latestReceipt && (itemCache.has(latestReceipt.key) || latestReceipt.expires <= Date.now())) {
+      latestReceipt = null;
+    }
 
     return result;
   } catch (error) {
     if (strict) throw error;
     console.warn('API getSuggestions error (falling back to storage/seed cache):', error.message);
-    const cached = getCachedSuggestions();
-    if (cached && Array.isArray(cached.data) && cached.data.length > 0) {
-      suggestionsCache = cached.data;
-      return cached.data;
-    }
-    suggestionsCache = SEED_SUGGESTIONS;
-    return SEED_SUGGESTIONS;
-  } finally {
-    clearTimeout(timeoutId);
+    const cached = normalizedSuggestions(getCachedSuggestions()?.data);
+    return cached.length ? cached : SEED_SUGGESTIONS;
   }
 }
 
@@ -230,60 +219,58 @@ export async function getSuggestionById(id, forceRefresh = false) {
 
   // Explicit refreshes use the submissions API so only this record is fetched.
   if (forceRefresh) {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 2000);
-    try {
+    const headers = await apiHeaders({ 'Accept': 'application/json' });
+    const item = await withDeadline(8000, 'Refreshing the idea timed out.', async signal => {
       const response = await fetch(`${API_BASE_URL}/api/suggestions/${encodeURIComponent(id)}`, {
         method: 'GET',
-        headers: await apiHeaders({ 'Accept': 'application/json' }),
-        signal: controller.signal,
+        headers, signal,
       });
       if (!response.ok) throw new Error(`Submission refresh failed (HTTP ${response.status})`);
       const payload = await response.json();
-      const item = normalizeSuggestion(payload.submission || payload.data || payload);
-      itemCache.set(String(id), item);
-      return item;
-    } finally {
-      clearTimeout(timeoutId);
-    }
+      return normalizeSuggestion(payload.submission || payload.data || payload);
+    });
+    if (!item || String(item.id) !== String(id)) throw new Error('The requested idea was not returned.');
+    itemCache.set(String(id), item);
+    return item;
   }
 
-  if (!forceRefresh && itemCache.has(id)) {
-    return itemCache.get(id);
-  }
+  const key = String(id);
+  if (itemCache.has(key)) return itemCache.get(key);
+  if (latestReceipt?.key === key && latestReceipt.expires > Date.now()) return latestReceipt.idea;
 
   try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 2000);
-
-    const response = await fetch(`${API_BASE_URL}/api/public-improvements/suggestions/${encodeURIComponent(id)}`, {
-      headers: await apiHeaders({ 'Accept': 'application/json' }),
-      signal: controller.signal
+    const headers = await apiHeaders({ 'Accept': 'application/json' });
+    const item = await withDeadline(8000, 'Loading the idea timed out.', async signal => {
+      const response = await fetch(`${API_BASE_URL}/api/public-improvements/suggestions/${encodeURIComponent(id)}`, {
+        headers, signal,
+      });
+      if (!response.ok) {
+        throw Object.assign(new Error(`Suggestion not found (HTTP ${response.status})`), { status: response.status });
+      }
+      const data = await response.json();
+      return normalizeSuggestion(data.data || data);
     });
-    clearTimeout(timeoutId);
-
-    if (!response.ok) {
-      throw new Error(`Suggestion not found (HTTP ${response.status})`);
-    }
-
-    const data = await response.json();
-    const item = normalizeSuggestion(data.data || data);
-    itemCache.set(id, item);
+    if (!item || String(item.id) !== String(id)) throw new Error('The requested idea was not returned.');
+    itemCache.set(key, item);
     return item;
   } catch (error) {
-    if (forceRefresh) throw error;
+    if (error.status === 410) {
+      // A later offline load must not resurrect a known removal.
+      listRequest++;
+      const keep = item => String(item.id) !== key;
+      itemCache.delete(key);
+      if (latestReceipt?.key === key) latestReceipt = null;
+      if (suggestionsCache) suggestionsCache = suggestionsCache.filter(keep);
+      const saved = normalizedSuggestions(getCachedSuggestions()?.data);
+      if (saved.some(item => !keep(item))) setCachedSuggestions(saved.filter(keep));
+    }
+    if ([401, 403, 404, 410].includes(error.status)) throw error;
     console.warn(`Error fetching suggestion ${id}, checking cached pool:`, error.message);
-    const pool = await getSuggestions(false);
-    const found = pool.find(item => String(item.id) === String(id));
-    if (found) {
-      itemCache.set(id, found);
-      return found;
-    }
-    const seedFound = SEED_SUGGESTIONS.find(item => String(item.id) === String(id));
-    if (seedFound) {
-      itemCache.set(id, seedFound);
-      return seedFound;
-    }
+    // Don't wait through a second verification and list timeout. Browse
+    // already loads the list, and a future explicit Retry should use the API.
+    const saved = normalizedSuggestions(getCachedSuggestions()?.data);
+    const found = itemCache.get(key) || saved.find(item => String(item.id) === key);
+    if (found) return found;
     throw error;
   }
 }
@@ -299,12 +286,13 @@ export async function getSuggestionRepresentatives(suggestionId) {
     throw new Error('Suggestion ID must be a positive integer.');
   }
 
+  const headers = await apiHeaders({ Accept: 'application/json' });
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 8000);
   try {
     const url = API_BASE_URL + '/api/public-improvements/suggestions/' + encodeURIComponent(id) + '/representatives?limit=500';
     const response = await fetch(url, {
-      headers: await apiHeaders({ Accept: 'application/json' }),
+      headers,
       signal: controller.signal,
     });
     const payload = await response.json().catch(() => null);
@@ -314,7 +302,7 @@ export async function getSuggestionRepresentatives(suggestionId) {
     if (!Array.isArray(payload)) {
       throw new Error('The representatives response was not a list.');
     }
-    return payload;
+    return payload.filter(Boolean);
   } catch (error) {
     if (error.name === 'AbortError') {
       throw new Error('Loading representatives timed out. Please try again.');
@@ -335,12 +323,13 @@ export async function getSuggestionBoundaries(suggestionId) {
     throw new Error('Suggestion ID must be a positive integer.');
   }
 
+  const headers = await apiHeaders({ Accept: 'application/json' });
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 8000);
   try {
     const url = API_BASE_URL + '/api/public-improvements/suggestions/' + encodeURIComponent(id) + '/boundaries';
     const response = await fetch(url, {
-      headers: await apiHeaders({ Accept: 'application/json' }),
+      headers,
       signal: controller.signal,
     });
     const payload = await response.json().catch(() => null);
@@ -371,12 +360,14 @@ export async function getSuggestionRecommendedActions(suggestionId, { signal } =
     throw new Error('Suggestion ID must be a positive integer.');
   }
 
+  const headers = await apiHeaders({ Accept: 'application/json' });
+  signal?.throwIfAborted();
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 8000);
   try {
     const url = API_BASE_URL + '/api/public-improvements/suggestions/' + encodeURIComponent(id) + '/recommended-actions';
     const response = await fetch(url, {
-      headers: await apiHeaders({ Accept: 'application/json' }),
+      headers,
       signal: signal ? AbortSignal.any([signal, controller.signal]) : controller.signal,
     });
     const payload = await response.json().catch(() => null);
@@ -414,29 +405,34 @@ export async function matchSuggestionRecommendations(input, { signal } = {}) {
     throw error;
   } finally { clearTimeout(timeout); }
 }
+function isUploadUrl(value) {
+  if (typeof value !== 'string' || !/^https?:\/\//i.test(value)) return false;
+  try {
+    const url = new URL(value);
+    return Boolean(url.hostname) && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Request signed GCS upload URL from API
  * @param {Object} param0
  * @returns {Promise<{ uploadUrl: string, publicUrl: string }>}
  */
 export async function requestPhotoUploadUrl({ contentType = 'image/webp', filename = 'photo.webp' }) {
-  const response = await fetch(`${API_BASE_URL}/api/public-improvements/suggestions/upload-url`, {
-    method: 'POST',
-    headers: await apiHeaders({
-      'Content-Type': 'application/json',
-    }),
-    body: JSON.stringify({
-      contentType,
-      filename,
-    }),
+  const headers = await apiHeaders({ 'Content-Type': 'application/json' });
+  return withDeadline(15000, 'Preparing the upload timed out. Please try again.', async signal => {
+    const response = await fetch(`${API_BASE_URL}/api/public-improvements/suggestions/upload-url`, {
+      method: 'POST', headers, signal, body: JSON.stringify({ contentType, filename }),
+    });
+    const result = await response.json().catch(() => null);
+    const data = result?.data;
+    if (!response.ok || ![data?.uploadUrl, data?.publicUrl].every(isUploadUrl)) {
+      throw new Error(result?.message || result?.error || 'Could not prepare the upload. Please try again.');
+    }
+    return data;
   });
-
-  const data = await response.json();
-  if (!response.ok || !data.data?.uploadUrl) {
-    throw new Error(data.message || data.error || `Failed to generate upload URL (HTTP ${response.status})`);
-  }
-
-  return data.data; // { uploadUrl, publicUrl }
 }
 
 /**
@@ -447,13 +443,8 @@ export async function requestPhotoUploadUrl({ contentType = 'image/webp', filena
  * @returns {Promise<void>}
  */
 export async function uploadPhotoBinary(uploadUrl, blob, contentType = 'image/webp') {
-  const response = await fetch(uploadUrl, {
-    method: 'PUT',
-    headers: {
-      'Content-Type': contentType,
-    },
-    body: blob,
-  });
+  const response = await withDeadline(60000, 'The image upload timed out. Please try again.', signal =>
+    fetch(uploadUrl, { method: 'PUT', headers: { 'Content-Type': contentType }, body: blob, signal }));
 
   if (!response.ok) {
     throw new Error(`Direct GCS upload failed with HTTP ${response.status}: ${response.statusText}`);
@@ -466,49 +457,67 @@ export async function uploadPhotoBinary(uploadUrl, blob, contentType = 'image/we
  * @returns {Promise<Object>}
  */
 export async function createSuggestion(payload) {
-  const response = await fetch(`${API_BASE_URL}/api/public-improvements/suggestions`, {
-    method: 'POST',
-    headers: await apiHeaders({
-      'Content-Type': 'application/json',
-    }),
-    body: JSON.stringify(payload),
-  });
-
-  const resultData = await response.json();
-  if (!response.ok) {
-    throw new Error(resultData.message || resultData.error || `API returned HTTP ${response.status}`);
+  // Only an acknowledged write may clear the draft. Once sent, losing the
+  // connection (including while reading the body) does not imply rejection.
+  const headers = await apiHeaders({ 'Content-Type': 'application/json' });
+  const body = JSON.stringify(payload);
+  let rejected = false;
+  let newDoc;
+  try {
+    newDoc = await withDeadline(30000, 'Submission timed out.', async signal => {
+      const response = await fetch(`${API_BASE_URL}/api/public-improvements/suggestions`, {
+        method: 'POST', headers, body, signal,
+      });
+      // A gateway timeout can occur after the upstream service saved the idea.
+      rejected = !response.ok && ![408, 502, 504].includes(response.status);
+      const result = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(result?.message || result?.error || `API returned HTTP ${response.status}`);
+      const receipt = result?.data ?? result;
+      // Some API versions acknowledge a save with just its ID. Preserve the
+      // visible fields for immediate viewing without copying contact details.
+      const item = normalizeSuggestion({
+        content: payload.content, location: payload.location,
+        author: { name: payload.author?.name }, ...receipt,
+      });
+      if (!item) throw new Error('The server did not confirm the idea ID.');
+      return item;
+    });
+  } catch (error) {
+    if (rejected) throw error;
+    throw Object.assign(new Error('We could not confirm whether your idea was saved.', { cause: error }), {
+      outcomeUnknown: true,
+    });
   }
 
-  const newDoc = normalizeSuggestion(resultData.data || resultData);
-
   // Invalidate cache and prepend to local list
+  listRequest++;
   if (suggestionsCache) {
     suggestionsCache = [newDoc, ...suggestionsCache];
   }
-  itemCache.set(newDoc.id, newDoc);
+  latestReceipt = { key: String(newDoc.id), idea: newDoc, expires: Date.now() + CACHE_TTL_MS };
 
   return newDoc;
 }
 
 async function requestTextAssistance(endpoint, serviceName, text, options = {}) {
-  const response = await fetch(`${API_BASE_URL}/api/assist/${endpoint}`, {
-    method: 'POST',
-    headers: await apiHeaders({
-      'Accept': 'application/json',
-      'Content-Type': 'application/json',
-    }),
-    body: JSON.stringify({ text, ...options }),
+  // The optional summary shares its budget with verification. Do not start a
+  // late request after the wizard has already used the description excerpt.
+  const timeout = endpoint === 'summarize' ? 5000 : 20000;
+  return withDeadline(timeout, `${serviceName} timed out. Please try again.`, async signal => {
+    const headers = await apiHeaders({ 'Accept': 'application/json', 'Content-Type': 'application/json' });
+    signal.throwIfAborted();
+    const response = await fetch(`${API_BASE_URL}/api/assist/${endpoint}`, {
+      method: 'POST', headers, signal, body: JSON.stringify({ text, ...options }),
+    });
+    const result = await response.json().catch(() => null);
+    if (!response.ok) {
+      throw new Error(result?.message || result?.error || `${serviceName} failed (HTTP ${response.status}).`);
+    }
+    if (typeof result?.data?.text !== 'string' || !result.data.text.trim()) {
+      throw new Error(`${serviceName} returned an invalid response.`);
+    }
+    return result.data.text;
   });
-
-  const result = await response.json();
-  if (!response.ok) {
-    throw new Error(result.message || result.error || `${serviceName} failed (HTTP ${response.status}).`);
-  }
-  if (typeof result.data?.text !== 'string') {
-    throw new Error(`${serviceName} returned an invalid response.`);
-  }
-
-  return result.data.text;
 }
 
 export async function fixGrammarAndSpelling(text) {

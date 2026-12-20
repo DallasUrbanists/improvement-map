@@ -14,6 +14,17 @@ test('JSON-restored draft recovers image bytes instead of uploading the serializ
   expect(await restored.text()).toBe('processed');
 });
 
+for (const type of ['image/png', 'image/jpeg']) {
+  test(`canvas fallback preserves ${type} bytes and MIME type through draft recovery`, { tag: '@unit' }, async () => {
+    const blob = new Blob(['processed'], { type });
+    const photo = { blob, dataUrl: `data:${type};base64,cHJvY2Vzc2Vk` };
+    expect(await restoreSubmissionPhotoBlob(photo)).toBe(blob);
+    const restored = await restoreSubmissionPhotoBlob(JSON.parse(JSON.stringify(photo)));
+    expect(restored.type).toBe(type);
+    expect(await restored.text()).toBe('processed');
+  });
+}
+
 for (const [name, photo] of [
   ['serialized Blob without recovery bytes', { blob: {} }],
   ['remote URL', { dataUrl: 'https://example.invalid/photo.webp' }],

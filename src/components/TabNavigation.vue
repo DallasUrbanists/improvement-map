@@ -9,12 +9,12 @@
       '--tab-navigation-background': activeSurface,
       '--tab-navigation-foreground': theme === 'light' ? '#000000' : '#ffffff',
     }"
-    @keydown="onKeydown"
   >
-    <Tabbar
+    <Toolbar
       class="tab-navigation__toolbar"
       role="tablist"
       aria-label="Sections"
+      mode="tabs"
       :theme="theme"
       variant="neutral"
       button-type="text"
@@ -22,11 +22,12 @@
       :buttons="toolbarButtons"
       :selected-index="selectedIndex"
       @button-click="selectTab($event.index)"
+      @keydown="onKeydown"
     />
     <ContainedSection
       v-if="tabs[selectedIndex]"
       :key="tabs[selectedIndex].id || selectedIndex"
-      :id="panelId(selectedIndex)"
+      :id="panelId"
       class="tab-navigation__section tab-navigation__section--active"
       :theme="theme"
       :surface-level="surfaceLevel"
@@ -43,9 +44,9 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, useId } from 'vue';
 import ContainedSection from './ContainedSection.vue';
-import Tabbar from './Tabbar.vue';
+import Toolbar from './Toolbar.vue';
 import { surfaceColors } from '../design/surfaceColors.js';
 
 /** Surface-aware tab strip and selected content section; a section slot can render interactive content. */
@@ -61,6 +62,10 @@ const props = defineProps({
 const selectedIndex = defineModel('selectedIndex', { type: Number, default: 0 });
 const emit = defineEmits(['tab-change']);
 const root = ref(null);
+// All tabs replace the contents of one mounted panel. Every aria-controls
+// reference must resolve, including those on inactive tabs.
+const uid = useId();
+const panelId = `tab-navigation-panel-${uid}`;
 
 const activeSurface = computed(() => props.surfaceLevel === null
   ? 'transparent'
@@ -70,13 +75,12 @@ const toolbarButtons = computed(() => props.tabs.map((tab, index) => ({
   icon: '',
   label: tab.label || `Tab ${index + 1}`,
   id: tabId(index),
-  controls: panelId(index),
+  controls: panelId,
   role: 'tab',
   isActive: index === selectedIndex.value,
 })));
 
-function tabId(index) { return `tab-navigation-tab-${index}`; }
-function panelId(index) { return `tab-navigation-panel-${index}`; }
+function tabId(index) { return `tab-navigation-tab-${uid}-${index}`; }
 
 function selectTab(index) {
   if (index < 0 || index >= props.tabs.length || index === selectedIndex.value) return;
@@ -115,22 +119,22 @@ function onKeydown(event) {
   content: '';
   filter: brightness(0.5);
 }
-.tab-navigation :deep(.tabbar.tab-navigation__toolbar) {
-  border-bottom: 1px solid var(--tabbar-border);
+.tab-navigation :deep(.toolbar--tabs.tab-navigation__toolbar) {
+  border-bottom: 1px solid var(--toolbar-border);
 }
-.tab-navigation :deep(.tabbar.tab-navigation__toolbar .map-ui-button[data-tabbar-selected="true"]) {
+.tab-navigation :deep(.toolbar--tabs.tab-navigation__toolbar .action-button[data-toolbar-selected="true"]) {
   position: relative;
   z-index: 2;
   border-bottom: 0;
 }
-.tab-navigation :deep(.tabbar.tab-navigation__toolbar .map-ui-button[data-tabbar-selected="true"]::after) {
+.tab-navigation :deep(.toolbar--tabs.tab-navigation__toolbar .action-button[data-toolbar-selected="true"]::after) {
   position: absolute;
   z-index: 1;
   right: 0;
   bottom: -1px;
   left: 0;
   height: 2px;
-  background: var(--tabbar-background);
+  background: var(--toolbar-background);
   content: '';
 }
 </style>

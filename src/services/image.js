@@ -1,59 +1,41 @@
-/**
- * Image processing utilities for client-side resizing and WebP conversion
- */
-
-export async function resizeImage(file, maxWidth = 1920, maxHeight = 1080, quality = 0.82) {
+function readDataUrl(blob) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        let { width, height } = img;
-
-        if (width > maxWidth || height > maxHeight) {
-          if (width / height > maxWidth / maxHeight) {
-            height = Math.round((height * maxWidth) / width);
-            width = maxWidth;
-          } else {
-            width = Math.round((width * maxHeight) / height);
-            height = maxHeight;
-          }
-        }
-
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          reject(new Error('Canvas 2D context unavailable'));
-          return;
-        }
-
-        ctx.drawImage(img, 0, 0, width, height);
-
-        canvas.toBlob(
-          (blob) => {
-            if (blob) {
-              resolve({
-                blob,
-                width,
-                height,
-                dataUrl: canvas.toDataURL('image/webp', quality),
-                name: file.name ? file.name.replace(/\.[^/.]+$/, "") + ".webp" : "photo.webp"
-              });
-            } else {
-              reject(new Error('Canvas image conversion failed'));
-            }
-          },
-          'image/webp',
-          quality
-        );
-      };
-      img.onerror = () => reject(new Error('Failed to load image for resizing'));
-      img.src = e.target.result;
-    };
-    reader.onerror = () => reject(new Error('Failed to read image file'));
-    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reader.onabort = () => reject(new Error('Failed to read image file'));
+    reader.readAsDataURL(blob);
   });
+}
+
+export async function resizeImage(file, maxWidth = 1920, maxHeight = 1080, quality = 0.82) {
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  const canvas = document.createElement('canvas');
+  let timer;
+  try {
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error('Image processing timed out')), 30000);
+    });
+    img.src = url;
+    await Promise.race([img.decode(), timeout]);
+    if (!img.naturalWidth || !img.naturalHeight) throw new Error('Empty image');
+    const scale = Math.min(1, maxWidth / img.naturalWidth, maxHeight / img.naturalHeight);
+    const width = canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    const height = canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas 2D context unavailable');
+    ctx.drawImage(img, 0, 0, width, height);
+
+    // Browsers without WebP encoding may return PNG. Preserve the actual MIME
+    // type and persist the exact same bytes that will be sent on upload.
+    const encoded = new Promise(resolve => canvas.toBlob(resolve, 'image/webp', quality));
+    const blob = await Promise.race([encoded, timeout]);
+    if (!blob?.size) throw new Error('Canvas image conversion failed');
+    const dataUrl = await Promise.race([readDataUrl(blob), timeout]);
+    return { blob, width, height, dataUrl, name: file.name };
+  } finally {
+    clearTimeout(timer);
+    URL.revokeObjectURL(url);
+    canvas.width = canvas.height = 0;
+  }
 }

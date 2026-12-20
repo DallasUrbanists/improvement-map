@@ -4,12 +4,52 @@ import { principalColors, principalHues } from '../src/design/principalColors.js
 import { surfaceColors } from '../src/design/surfaceColors.js';
 import { textColors } from '../src/design/textColors.js';
 import { luminance } from '../src/design/colorMath.js';
+import { designTokens } from '../src/design/tokens.js';
 
-<Meta title="Colors" />
+<Meta title="Foundations/Design Tokens" />
 
-# Colors
+# Design Tokens
 
-**Draft shared color reference for the whole app.** These colors define shared visual roles across pages, surfaces, text, controls, and components. Individual components use the palette while defining their own layout and interaction behavior.
+**Draft shared design token reference for the whole app.** The canonical JavaScript inputs define shared colors and repeated typography, spacing, size, border, radius, shadow, focus, motion, opacity, and layer decisions. The generated CSS file projects these inputs for application and catalog consumers.
+
+## Typography, spacing and dimensions
+
+Body copy uses the system sans stack. Map controls use Roboto, and editable coordinates use Courier New. The compact control (40px), touch target (44px), action (48px), and circular action (72px) sizes remain separate roles.
+
+<table>
+  <thead><tr><th>Group</th><th>Token</th><th>Value</th></tr></thead>
+  <tbody>
+{Object.entries({
+  typography: designTokens.typography,
+  spacing: designTokens.spacing,
+  dimensions: designTokens.dimensions,
+}).flatMap(([group, values]) => Object.entries(values).flatMap(([name, value]) =>
+  typeof value === 'object'
+    ? Object.entries(value).map(([key, nested]) => <tr><td>{group}</td><td>{name}.{key}</td><td><code>{nested}</code></td></tr>)
+    : [<tr><td>{group}</td><td>{name}</td><td><code>{value}</code></td></tr>]
+))}
+  </tbody>
+</table>
+
+## Borders, radii, shadows and focus
+
+<table>
+  <thead><tr><th>Group</th><th>Token</th><th>Value</th></tr></thead>
+  <tbody>
+{Object.entries({ borders: designTokens.borders, radii: designTokens.radii, shadows: designTokens.shadows, focus: designTokens.focus }).flatMap(([group, values]) => Object.entries(values).map(([name, value]) => <tr><td>{group}</td><td>{name}</td><td><code>{value}</code></td></tr>))}
+  </tbody>
+</table>
+
+## Motion, opacity and layers
+
+Shared duration and easing inputs keep CSS transitions and JavaScript choreography aligned. Reduced motion uses the shared near-zero duration. Layer levels keep map UI, backdrops, popovers, dialogs, and toasts ordered consistently.
+
+<table>
+  <thead><tr><th>Group</th><th>Token</th><th>Value</th></tr></thead>
+  <tbody>
+{Object.entries({ motion: designTokens.motion, opacity: designTokens.opacity, layers: designTokens.layers }).flatMap(([group, values]) => Object.entries(values).map(([name, value]) => <tr><td>{group}</td><td>{name}</td><td><code>{value}</code></td></tr>))}
+  </tbody>
+</table>
 
 ## 1. Principal colors
 
@@ -221,4 +261,4 @@ These variables are generated from the same definitions that power this palette 
   return <pre className="colors-css"><code>{':root {\n' + variables.join('\n') + '\n}'}</code></pre>;
 })()}
 
-Source of truth: shared values and color-generation utilities in src/design/. The palette remains Draft for review; no screenshot baseline is approved.
+Source of truth: `src/design/tokens.js` and the existing color calculations in `src/design/`. `src/design/tokens.css` is generated from those inputs. The catalog remains Draft for review; no screenshot baseline is approved.

@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import ToastNotification from './ToastNotification.vue';
 
 export default {
-  title: 'BARS/Toast Notification',
+  title: 'Components/Feedback/ToastNotification',
   component: ToastNotification,
   args: { message: 'Your recommendation was hidden.', autoDismissSeconds: null, buttons: [], onDismiss: fn(), onAction: fn() },
   argTypes: {
@@ -26,6 +26,16 @@ export default {
 
 export const OneToast = {
   name: 'One toast',
+  tags: ['visual'],
+  play: async ({ canvasElement, args }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await expect(await page.findByRole('status')).toHaveTextContent(args.message);
+    await waitFor(() => expect(page.getByRole('button', { name: `Dismiss ${args.message}` })).toBeVisible());
+  },
+};
+
+export const DismissInteraction = {
+  tags: ['interaction'],
   play: async ({ canvasElement, args }) => {
     const page = within(canvasElement.ownerDocument.body);
     const toast = await page.findByRole('status');
@@ -39,6 +49,7 @@ export const OneToast = {
 
 export const ThreeToasts = {
   name: 'Three toasts',
+  tags: ['visual'],
   render: (args, { globals }) => ({
     components: { ToastNotification },
     setup: () => ({ args, theme: globals.theme, notifications: [
@@ -59,24 +70,37 @@ export const ThreeToasts = {
 
 export const AutoDismiss = {
   name: 'Auto dismiss',
+  tags: ['interaction'],
   render: (args, { globals }) => ({
     components: { ToastNotification },
     setup() {
       const open = ref(false);
       return { args, theme: globals.theme, open };
     },
-    template: '<div><a href="#" @click.prevent="open = true">Trigger notification</a><ToastNotification v-if="open" message="This notification disappears after five seconds." :auto-dismiss-seconds="5" :theme="theme" @dismiss="open = false" /></div>',
+    template: '<div><a href="#" @click.prevent="open = true">Trigger notification</a><ToastNotification v-if="open" message="This notification disappears after five seconds." :auto-dismiss-seconds="5" :theme="theme" @dismiss="open = false; args.onDismiss($event)" /></div>',
   }),
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, args }) => {
     const page = within(canvasElement.ownerDocument.body);
     await userEvent.click(within(canvasElement).getByRole('link', { name: 'Trigger notification' }));
     await expect(await page.findByRole('status')).toHaveTextContent('five seconds');
+    await waitFor(() => expect(page.queryByRole('status')).toBeNull(), { timeout: 7000 });
+    await expect(args.onDismiss).toHaveBeenCalledTimes(1);
   },
 };
 
 export const ExtraButton = {
   name: 'Extra button',
   args: { message: 'A recommendation is ready to review.', buttons: [{ label: 'View', onClick: fn() }] },
+  tags: ['visual'],
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await waitFor(() => expect(page.getByRole('button', { name: 'View' })).toBeVisible());
+  },
+};
+
+export const ExtraButtonInteraction = {
+  args: { message: 'A recommendation is ready to review.', buttons: [{ label: 'View', onClick: fn() }] },
+  tags: ['interaction'],
   play: async ({ canvasElement, args }) => {
     const page = within(canvasElement.ownerDocument.body);
     await page.findByRole('status');

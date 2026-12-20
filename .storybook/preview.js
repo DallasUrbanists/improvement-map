@@ -1,16 +1,17 @@
 import { setup } from '@storybook/vue3-vite';
 import { createRouter, createMemoryHistory } from 'vue-router';
-import { kProvider } from 'konsta/vue';
 import { watchEffect } from 'vue';
-import '../src/tailwind.css';
+import { applyTheme } from '../src/services/theme.js';
 import '../src/style.css';
+import '../src/presentation.css';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import '@fontsource/roboto/latin-400.css';
 import '@fontsource/roboto/latin-500.css';
 import '@fontsource/roboto/latin-700.css';
 import './preview.css';
-import { resetBookmarks } from '../stories/support/bookmarks.js';
-import { resetStorage } from '../stories/support/storage.js';
+import { resetCatalogFixtures } from '../stories/support/reset.js';
+import { resetCatalogRoutes } from '../stories/support/appScreen.js';
+import { installCatalogNetworkFixtures } from '../stories/support/network.js';
 import { DocsThemeContainer } from './DocsThemeContainer.js';
 import { skipAutoplay } from './editing-mode.js';
 
@@ -25,9 +26,19 @@ if (skipAutoplay({ development: import.meta.env.DEV, pathname: window.location.p
   window.history.replaceState(window.history.state, '', url);
 }
 
-setup(app => app.use(createRouter({ history: createMemoryHistory(), routes: [
+installCatalogNetworkFixtures(window);
+// The production workspace requests a location on mount. Keep catalog previews
+// deterministic and never invoke the browser's permission prompt.
+Object.defineProperty(navigator, 'geolocation', { configurable: true, value: {
+  getCurrentPosition(_resolve, reject) { queueMicrotask(() => reject?.({ code: 1, message: 'Location unavailable in Storybook' })); },
+  watchPosition(_resolve, reject) { queueMicrotask(() => reject?.({ code: 1, message: 'Location unavailable in Storybook' })); return 0; },
+  clearWatch() {},
+} });
+
+const catalogRouter = createRouter({ history: createMemoryHistory(), routes: [
   { path: '/:pathMatch(.*)*', component: { template: '<div />' } },
-] })));
+] });
+setup(app => app.use(catalogRouter));
 
 export default {
   tags: ['autodocs', 'draft'],
@@ -39,14 +50,19 @@ export default {
     layout: 'fullscreen',
     controls: { expanded: true, exclude: ['theme'] },
     a11y: { test: 'error' },
-    options: { storySort: { order: ['Colors', 'MENUS', 'BUTTONS', 'BARS', 'CONTAINERS', 'FORM', 'EMBEDDABLES'] } },
+    options: { storySort: { order: ['Foundations', 'Components', 'Screens'] } },
     docs: { codePanel: true, container: DocsThemeContainer },
   },
-  beforeEach() { resetBookmarks(); resetStorage(); document.documentElement.removeAttribute('data-storybook-ready'); },
+  async beforeEach(context) {
+    resetCatalogRoutes(catalogRouter);
+    await catalogRouter.replace('/');
+    resetCatalogFixtures();
+    applyTheme(context.globals.theme || 'light');
+    document.documentElement.removeAttribute('data-storybook-ready');
+  },
   afterEach(context) { document.documentElement.setAttribute('data-storybook-ready', context.id); },
   decorators: [(story, context) => ({
-    // Supply application context without adding a DOM element around the story.
-    components: { story, kProvider },
+    components: { story },
     setup() {
       const dark = context.globals.theme === 'dark';
       watchEffect(() => {
@@ -57,6 +73,6 @@ export default {
       });
       return { dark };
     },
-    template: '<k-provider theme="material" :dark="dark" :auto-theme-detection="false" :material-touch-ripple="false"><story /></k-provider>',
+    template: '<story />',
   })],
 };

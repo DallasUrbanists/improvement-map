@@ -1,11 +1,11 @@
 <template>
   <div v-if="!hasDesign" class="streetmix-content streetmix-locked" :theme="theme" :surface-level="surfaceLevel" :padded="true">
     <p>Create a street cross-section for this location.</p>
-    <PillText :label="selecting ? 'Choose street' : 'Create design'" size="regular" variant="primary" :onclick="openCreation" />
+    <PillText :label="selecting ? 'Choose street' : 'Create design'" size="regular" variant="primary" :theme="theme" :onclick="openCreation" />
   </div>
   <div v-else class="streetmix-content streetmix-generated" :theme="theme" :surface-level="surfaceLevel" :padded="true">
     <div class="streetmix-preview">
-      <template v-if="!imageFailed">
+      <template v-if="previewId && !imageFailed">
         <p v-if="!imageLoaded" role="status">Loading design…</p>
         <img v-if="imageUrl" :key="imageUrl" :src="imageUrl" alt="Generated Streetmix design" referrerpolicy="no-referrer" @load="imageLoaded = true" @error="imageFailed = true" />
       </template>
@@ -21,7 +21,7 @@
         <p>{{ error }}</p>
         <button v-if="!pending" class="action-button" :disabled="blocked" @click="load">Reload design</button>
       </div>
-      <p v-if="statusMessage" role="status" aria-live="polite"><k-preloader v-if="active" class="h-4 w-4 inline-block mr-2" aria-hidden="true" />{{ statusMessage }}</p>
+      <p v-if="statusMessage" role="status" aria-live="polite"><LoadingIndicator v-if="active" class="streetmix-status-indicator" size="small" />{{ statusMessage }}</p>
       <template v-if="expired || workflow?.status === 'failed'">
         <p v-if="expired">Street selection expired.</p>
         <button v-if="!regeneration || authorized" class="action-button" :disabled="blocked" @click="start(Boolean(saved))">Start again</button>
@@ -46,7 +46,7 @@
       <button v-if="workflow?.requestId && !expired && !selecting && workflow.status !== 'failed'" class="action-button" :disabled="blocked" @click="check">Check status</button>
       <template v-if="!loading && !error && !saved && !result && !workflow && !pending">
         <p>Create a street cross-section for this location.</p>
-        <PillText label="Create design" size="regular" variant="primary" :disabled="blocked" :onclick="() => start()" />
+        <PillText label="Create design" size="regular" variant="primary" :theme="theme" :disabled="blocked" :onclick="() => start()" />
       </template>
     </div>
     <template v-if="selecting && selectionAllowed && !confirmationPending" #footer>
@@ -56,20 +56,21 @@
 </template>
 <script setup>
 import { computed, onBeforeUnmount, ref, watch, useId } from 'vue';
-import { kPreloader } from 'konsta/vue';
+import LoadingIndicator from './LoadingIndicator.vue';
 import DetailSheet from './DetailSheet.vue';
 import PillText from './PillText.vue';
 import StreetmixRoadMap from './StreetmixRoadMap.vue';
 import { useStreetmix } from '../services/useStreetmix';
 import { fetchStreetmixThumbnail, safeStreetmixUrl } from '../services/streetmix';
-const props = defineProps({ suggestion: { type: Object, required: true }, theme: { type: String, default: 'light', validator: value => ['light', 'dark'].includes(value) }, surfaceLevel: { type: Number, default: 1, validator: value => value === null || (Number.isInteger(value) && value >= 0 && value <= 5) }, refreshVersion: Number });
+const props = defineProps({ idea: { type: Object, required: true }, theme: { type: String, default: 'light', validator: value => ['light', 'dark'].includes(value) }, surfaceLevel: { type: Number, default: 1, validator: value => value === null || (Number.isInteger(value) && value >= 0 && value <= 5) }, refreshVersion: Number });
 const emit = defineEmits(['saved']);
 const full = ref(false), open = ref(true);
 const selected = ref(''), imageLoaded = ref(false), imageFailed = ref(false), selectId = useId();
 const { saved, result, workflow, pending, loading, busy, error, storageNotice, authorized, selectionAllowed, regeneration, url, expired, selecting, active, blocked, statusMessage, load, check, start, resume, confirm } = useStreetmix(props, emit, open);
 const hasDesign = computed(() => Boolean(saved.value || result.value));
 const editorUrl = computed(() => url.value || safeStreetmixUrl(saved.value?.streetmixUrl));
-function openCreation() { if (!blocked.value) full.value = true; }
+// Keep progress, recovery and error messages reachable even when writes are blocked.
+function openCreation() { full.value = true; }
 const imageUrl = ref('');
 let imageController, imageVersion = 0;
 const confirmationPending = computed(() => pending.value?.path.endsWith('/selection'));
@@ -82,7 +83,8 @@ watch(() => [workflow.value?.requestId, pending.value?.path, pending.value?.body
   } else if (id !== previousId) selected.value = '';
 });
 function clearImage() { if (imageUrl.value) URL.revokeObjectURL(imageUrl.value); imageUrl.value = ''; imageLoaded.value = imageFailed.value = false; }
-watch(() => result.value?.streetmixId || saved.value?.streetmixId, async (id, previousId) => {
+const previewId = computed(() => result.value?.streetmixId || saved.value?.streetmixId);
+watch(previewId, async (id, previousId) => {
   imageController?.abort();
   const version = ++imageVersion;
   if (id !== previousId) clearImage();
@@ -90,7 +92,7 @@ watch(() => result.value?.streetmixId || saved.value?.streetmixId, async (id, pr
   imageFailed.value = false;
   imageController = new AbortController();
   try {
-    const image = await fetchStreetmixThumbnail(props.suggestion.id, { signal: imageController.signal });
+    const image = await fetchStreetmixThumbnail(props.idea.id, { signal: imageController.signal });
     if (version === imageVersion) imageUrl.value = URL.createObjectURL(image);
   } catch { if (version === imageVersion) imageFailed.value = true; }
 }, { immediate: true });
@@ -101,3 +103,7 @@ watch(hasDesign, value => {
   }
 });
 </script>
+
+<style scoped>
+.streetmix-status-indicator { margin-right: 8px; }
+</style>

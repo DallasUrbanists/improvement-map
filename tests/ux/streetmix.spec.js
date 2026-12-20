@@ -47,12 +47,15 @@ const dialog = page => page.getByRole('dialog', { name: 'Streetmix', exact: true
 const posts = calls => calls.filter(c => c.method === 'POST');
 async function visit(page) {
   await page.goto('/suggestion/1');
-  await expect(page.locator('.submission-detail-tray')).toHaveAttribute('aria-busy', 'false');
+  await selectStreetmix(page);
+}
+async function selectStreetmix(page) {
+  await expect(page.locator('.idea-tray')).not.toHaveAttribute('aria-busy', 'true');
   await page.getByRole('button', { name: 'Streetmix', exact: true }).click();
   await expect(section(page)).toBeVisible();
-  await expect(section(page).getByRole('button', { name: /Create design|Choose street/ })).toBeEnabled();
 }
 async function openCreation(page) {
+  await expect(section(page).getByRole('button', { name: /Create design|Choose street/ })).toBeEnabled();
   await section(page).getByRole('button', { name: /Create design|Choose street/ }).click();
   await expect(dialog(page)).toBeVisible();
   await expect(dialog(page).getByText('Loading Streetmix…')).toHaveCount(0);
@@ -88,6 +91,48 @@ test('missing thumbnail leaves the external link usable', async ({ page }) => {
   await visit(page);
   await expect(section(page).getByText('Preview unavailable.')).toBeVisible();
   await expect(section(page).getByRole('link', { name: 'Open in Streetmix' })).toBeVisible();
+});
+
+test('a saved design with only an editor link does not keep loading forever', async ({ page }) => {
+  const { imageCalls } = await setup(page, { ...empty, streetmix: { streetmixUrl: design.result.streetmixUrl } });
+  await visit(page);
+  await expect(section(page).getByRole('link', { name: 'Open in Streetmix' })).toBeVisible();
+  await expect(section(page).getByText('Loading design…')).toHaveCount(0);
+  await expect(section(page).getByRole('status')).toHaveText('Preview unavailable.');
+  expect(imageCalls).toHaveLength(0);
+});
+
+test('a pending read can be inspected without starting a design, then retried on failure', async ({ page }) => {
+  let release;
+  const hold = new Promise(resolve => { release = resolve; });
+  const { calls } = await setup(page, empty, async () => {
+    if (calls.length === 1) { await hold; return { abort: true }; }
+  });
+  await visit(page);
+  try {
+    await section(page).getByRole('button', { name: 'Create design' }).click();
+    await expect(dialog(page).getByRole('status')).toHaveText('Loading Streetmix…');
+  } finally { release(); }
+  await expect(dialog(page).getByRole('alert')).toContainText('Unable to load Streetmix');
+  await dialog(page).getByRole('button', { name: 'Reload design' }).click();
+  await expect(dialog(page).getByRole('button', { name: 'Create design' })).toBeEnabled();
+  expect(posts(calls)).toHaveLength(0);
+});
+
+test('empty selection results cannot post a street and can be reloaded', async ({ page }) => {
+  let first = true;
+  const { calls } = await setup(page, { ...empty, activeRequest: choice }, () => {
+    if (first) {
+      first = false;
+      return { body: { ...empty, activeRequest: { ...choice, candidates: [] } } };
+    }
+  });
+  await visit(page); await openCreation(page);
+  await expect(dialog(page).getByRole('alert')).toContainText('Unable to load Streetmix');
+  await expect(dialog(page).getByRole('button', { name: 'Use this street' })).toHaveCount(0);
+  await dialog(page).getByRole('button', { name: 'Reload design' }).click();
+  await expect(dialog(page).getByRole('radio')).toHaveCount(2);
+  expect(posts(calls)).toHaveLength(0);
 });
 
 test('empty Streetmix content is visible and its primary pill opens creation without publishing', async ({ page }) => {
@@ -158,7 +203,7 @@ test('confirmation recovery restores the radio and reuses its phase key', async 
   await page.locator('.street-choice input[value="2"]').check();
   await dialog(page).getByRole('button', { name: 'Use this street' }).click();
   await expect(dialog(page).getByText(/Connection interrupted/)).toBeVisible();
-  await page.reload(); await openCreation(page);
+  await page.reload(); await selectStreetmix(page); await openCreation(page);
   await expect(page.locator('.street-choice input[value="2"]')).toBeChecked();
   await expect(page.locator('.street-choice input[value="2"]')).toBeDisabled();
   await dialog(page).getByRole('button', { name: 'Resume', exact: true }).click();
@@ -179,7 +224,7 @@ test('202 recovery and uncertain publication never start a fresh operation', asy
   await visit(page); await openCreation(page);
   await dialog(page).getByRole('button', { name: 'Create design', exact: true }).click();
   await expect(dialog(page).getByText('Resume to finish saving.')).toBeVisible();
-  await page.reload(); await openCreation(page);
+  await page.reload(); await selectStreetmix(page); await openCreation(page);
   await dialog(page).getByRole('button', { name: 'Resume', exact: true }).click();
   await expect(dialog(page).getByText('The design may already be published.')).toBeVisible();
   await dialog(page).getByRole('button', { name: 'Check status', exact: true }).click();
@@ -223,7 +268,7 @@ for (const size of [{ width: 360, height: 880 }, { width: 320, height: 568 }, { 
     await use.click(); await expect(section(page).locator('img')).toBeVisible();
     await expect.poll(() => section(page).locator('img').evaluate(img => img.naturalWidth)).toBe(720);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    const pic = await section(page).locator('img').boundingBox(), tray = await page.locator('.submission-detail-tray').boundingBox();
+    const pic = await section(page).locator('img').boundingBox(), tray = await page.locator('.idea-tray').boundingBox();
     expect(pic.width).toBeLessThan(tray.width);
     await expect(page.locator('.detail-sheet[open], iframe')).toHaveCount(0);
     await page.screenshot({ path: info.outputPath('inline-png.png') });

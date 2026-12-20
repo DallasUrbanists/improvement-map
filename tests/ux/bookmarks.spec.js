@@ -2,15 +2,15 @@ import { test, expect } from './fixture.js';
 import { audit } from './audit.js';
 
 const key = 'improvement_map_bookmarks_v1';
-const row = (page, id) => page.locator('.idea-row').filter({ has: page.locator('[data-suggestion-id="' + id + '"]') });
-const details = page => page.getByRole('region', { name: 'Idea details', exact: true });
-async function ready(page) { await expect(details(page)).toHaveAttribute('aria-busy', 'false'); }
+const row = (page, id) => page.locator('.idea-row').filter({ has: page.locator('[data-idea-id="' + id + '"]') });
+const details = page => page.getByRole('complementary', { name: 'Idea details', exact: true });
+async function ready(page) { await expect(details(page)).not.toHaveAttribute('aria-busy', 'true'); }
 async function openBookmarks(page) {
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('link', { name: 'Saved ideas', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Saved ideas', exact: true })).toBeVisible();
 }
-async function closeDetails(page) { await page.getByRole('button', { name: 'Close Idea details', exact: true }).click(); }
+async function closeDetails(page) { await details(page).getByRole('button', { name: 'Close idea', exact: true }).click(); }
 
 test('bookmarks persist, stay separate from row activation, and synchronize across tabs', async ({ page, context, baseURL }) => {
   await page.goto('/?view=list');
@@ -22,16 +22,16 @@ test('bookmarks persist, stay separate from row activation, and synchronize acro
   expect(saved.saved['1'].suggestion.content.photos).toEqual([]);
   await page.reload();
   await expect(row(page, '1').getByRole('button')).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('[data-suggestion-id="1"]').click();
+  await page.locator('[data-idea-id="1"]').click();
   await ready(page);
   await expect(details(page).getByRole('button', { name: 'Remove bookmark', exact: true })).toBeVisible();
   const other = await context.newPage();
   await other.route('**/storage-peer', route => route.fulfill({ contentType: 'text/html', body: '<title>Storage peer</title>' }));
   await other.goto(baseURL + '/storage-peer');
   await other.evaluate(key => localStorage.removeItem(key), key);
-  await expect(details(page).getByRole('button', { name: 'Bookmark idea', exact: true })).toBeVisible();
+  await expect(details(page).getByRole('button', { name: 'Save idea', exact: true })).toBeVisible();
   await other.close();
-  await details(page).getByRole('button', { name: 'Bookmark idea', exact: true }).click();
+  await details(page).getByRole('button', { name: 'Save idea', exact: true }).click();
   await closeDetails(page);
   await expect(row(page, '1').getByRole('button')).toHaveAttribute('aria-pressed', 'true');
 });
@@ -41,8 +41,8 @@ test('source list order, scroll, focus, refresh, and nested bookmark returns', a
   await row(page, '8').scrollIntoViewIfNeeded();
   await row(page, '8').getByRole('button').click();
   await row(page, '9').getByRole('button').click();
-  await page.locator('[data-suggestion-id="8"]').focus();
-  await page.locator('[data-suggestion-id="8"]').press('Enter');
+  await page.locator('[data-idea-id="8"]').focus();
+  await page.locator('[data-idea-id="8"]').press('Enter');
   await ready(page);
   await page.getByRole('button', { name: 'Next idea', exact: true }).click();
   await expect(page).toHaveURL('/suggestion/9');
@@ -51,13 +51,13 @@ test('source list order, scroll, focus, refresh, and nested bookmark returns', a
   await ready(page);
   await closeDetails(page);
   await expect(page).toHaveURL(/view=list/);
-  await expect(page.locator('[data-suggestion-id="8"]')).toBeFocused();
-  await expect.poll(() => page.locator('.map-tray-content').evaluate(el => el.scrollTop)).toBeGreaterThan(0);
-  await page.locator('[data-suggestion-id="8"]').click();
+  await expect(page.locator('[data-idea-id="8"]')).toBeFocused();
+  await expect.poll(() => page.getByRole('dialog', { name: 'Browse ideas' }).locator('.floating-modal__content').evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+  await page.locator('[data-idea-id="8"]').click();
   await ready(page);
   await openBookmarks(page);
-  const ids = await page.locator('[data-suggestion-id]').evaluateAll(els => els.map(el => el.dataset.suggestionId));
-  await page.locator('[data-suggestion-id="' + ids[0] + '"]').click();
+  const ids = await page.locator('[data-idea-id]').evaluateAll(els => els.map(el => el.dataset.ideaId));
+  await page.locator('[data-idea-id="' + ids[0] + '"]').click();
   await ready(page);
   await expect(page.getByRole('button', { name: 'Previous idea', exact: true })).toBeDisabled();
   await details(page).getByRole('button', { name: 'Remove bookmark', exact: true }).click();
@@ -114,26 +114,56 @@ test('unreadable bookmark data is preserved', async ({ page }) => {
   await expect(row(page, '1').getByRole('button')).toHaveAttribute('aria-pressed', 'false');
 });
 
+test('malformed bookmark dates do not break Browse or overwrite saved ideas', async ({ page }) => {
+  await page.addInitScript(key => {
+    localStorage.setItem(key, JSON.stringify({ version: 1, saved: {
+      '1': { suggestion: { id: '1', content: { summary: 'First' } }, savedAt: 1 },
+      '2': { suggestion: { id: '2', content: { summary: 'Second' } }, savedAt: 2 },
+    } }));
+  }, key);
+  await page.goto('/?view=list');
+  await expect(page.getByRole('alert')).toContainText('Existing browser data has not been changed');
+  await row(page, '3').getByRole('button').click();
+  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).saved['1'].savedAt, key)).toBe(1);
+  await expect(row(page, '3').getByRole('button')).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('removing the only matching bookmark keeps Undo reachable from the keyboard', async ({ page }) => {
+  await page.goto('/bookmarks');
+  await page.evaluate(async () => {
+    const { saveBookmark } = await import('/src/services/bookmarks.js');
+    for (let id = 1; id <= 10; id++) saveBookmark({ id, content: { summary: 'Suggestion ' + id } });
+  });
+  await page.getByRole('searchbox', { name: 'Search saved ideas' }).fill('Suggestion 8');
+  await row(page, '8').getByRole('button').press('Enter');
+  const undo = page.getByRole('button', { name: 'Undo' });
+  await expect(undo).toBeFocused();
+  await undo.press('Enter');
+  await expect(row(page, '8').getByRole('link')).toBeFocused();
+});
+
 test('nearest sorting explains GPS failure, retries, and follows distance order', async ({ page }) => {
   await page.goto('/?view=list');
-  await page.getByRole('button', { name: 'Nearest to me', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Newest', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('tab', { name: 'Nearby', exact: true }).click();
   await expect(page.getByText('Your location is unavailable.', { exact: false })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Newest', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: 'Nearby', exact: true })).toHaveAttribute('aria-selected', 'false');
+  await expect(page.locator('[data-idea-id]').first()).toHaveAttribute('data-idea-id', '1');
   await page.evaluate(() => {
     navigator.geolocation.getCurrentPosition = resolve => resolve({ coords: { latitude: 32.799, longitude: -96.8 } });
   });
   await page.getByRole('button', { name: 'Retry location', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Nearest to me', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('[data-suggestion-id]').first()).toHaveAttribute('data-suggestion-id', '20');
-  await page.locator('[data-suggestion-id="20"]').click();
+  await expect(page.getByRole('tab', { name: 'Nearby', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('[data-idea-id]').first()).toHaveAttribute('data-idea-id', '20');
+  await page.locator('[data-idea-id="20"]').click();
   await ready(page);
   await page.getByRole('button', { name: 'Next idea', exact: true }).click();
   await expect(page).toHaveURL('/suggestion/19');
   await ready(page);
   await closeDetails(page);
-  await expect(page.getByRole('button', { name: 'Nearest to me', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'Newest', exact: true }).click();
-  await expect(page.locator('[data-suggestion-id]').first()).toHaveAttribute('data-suggestion-id', '1');
+  await expect(page.getByRole('tab', { name: 'Nearby', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('tab', { name: 'Newest', exact: true }).click();
+  await expect(page.locator('[data-idea-id]').first()).toHaveAttribute('data-idea-id', '1');
 });
 
 test('list loading and error are distinct from a confirmed empty list', async ({ page }) => {
@@ -158,8 +188,8 @@ test('mobile and desktop idea trays retain usable controls and readable rows', a
     const box = await tray.boundingBox();
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(size.width);
-    if (size.width >= 1024) expect(box.width).toBe(420);
-    await expect(page.getByRole('button', { name: 'Close Browse ideas' })).toBeInViewport();
+    if (size.width >= 1024) expect(box.width).toBe(1024);
+    await expect(page.getByRole('dialog', { name: 'Browse ideas' }).getByRole('button', { name: 'Close', exact: true })).toBeInViewport();
     const bookmark = page.locator('.idea-row button').first();
     const target = await bookmark.boundingBox();
     expect(target.width).toBeGreaterThanOrEqual(44);
@@ -167,7 +197,7 @@ test('mobile and desktop idea trays retain usable controls and readable rows', a
     await check('idea-list-' + size.width);
   }
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.locator('[data-suggestion-id="1"]').click();
+  await page.locator('[data-idea-id="1"]').click();
   await ready(page);
   for (const button of await details(page).locator('header button').all()) await expect(button).toBeInViewport();
   await check('idea-detail-bookmark-320');

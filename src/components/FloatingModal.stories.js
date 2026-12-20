@@ -10,7 +10,7 @@ const sections = Array.from({ length: 7 }, (_, index) => ({
 }));
 
 export default {
-  title: 'CONTAINERS/Floating Modal',
+  title: 'Components/Overlays/FloatingModal',
   component: FloatingModal,
   args: {
     surfaceLevel: 5,
@@ -74,6 +74,7 @@ const checkModal = async ({ canvasElement, args }) => {
 
 export const TallCenterNonBlocking = {
   name: 'Tall, center, non-blocking',
+  tags: ['visual'],
   args: { formFactor: 'tall', position: 'center', blocking: false, surfaceLevel: 1 },
   play: async context => {
     const modal = await checkModal(context);
@@ -87,6 +88,7 @@ export const TallCenterNonBlocking = {
 
 export const FullBlockingFooter = {
   name: 'Full, blocking, footer buttons',
+  tags: ['visual'],
   args: {
     formFactor: 'full',
     blocking: true,
@@ -100,12 +102,13 @@ export const FullBlockingFooter = {
     await expect(box.right).toBe(window.innerWidth - 8);
     await expect(box.bottom).toBe(window.innerHeight - 8);
     await expect(context.canvasElement.querySelector('.floating-modal__backdrop')).not.toBeNull();
-    await expect(modal.querySelectorAll('.floating-modal__footer .text-button')).toHaveLength(2);
+    await expect(modal.querySelectorAll('.floating-modal__footer .action-button--text')).toHaveLength(2);
   },
 };
 
 export const FullBlockingHeaderFooter = {
   name: 'Full, blocking, header and footer buttons',
+  tags: ['visual'],
   args: {
     formFactor: 'full',
     blocking: true,
@@ -118,6 +121,6 @@ export const FullBlockingHeaderFooter = {
     const back = within(header).getByRole('button', { name: 'Back' });
     const close = within(header).getByRole('button', { name: 'Close' });
     await expect(back.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    await expect(modal.querySelectorAll('.floating-modal__footer .text-button')).toHaveLength(1);
+    await expect(modal.querySelectorAll('.floating-modal__footer .action-button--text')).toHaveLength(1);
   },
 };

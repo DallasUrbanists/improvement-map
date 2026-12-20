@@ -1,9 +1,9 @@
-/* Preview context only: production styles come from src/tailwind.css and src/style.css. */
+/* Preview context only: production styles come from src/style.css. */
 html { overflow: auto; scroll-behavior: auto; }
 body { margin: 0; background-image: none !important; }
-/* Reuse production map-control tokens on the existing body, without a surface.
-   Toolbar backgrounds can still override the transparent canvas. */
-body.sb-preview.map-ui { margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+/* Put the preview surface on the body so stories retain their own root element. */
+body.sb-preview.map-ui { min-height: 100vh; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: #fff; }
+.dark body.sb-preview.map-ui { background: #000; }
 /* Layout for the Browse screen fixture only, never raw component stories. */
 .sb-workspace { position: relative; height: 640px; min-height: 320px; }
 .sb-stack { display: grid; gap: 12px; }

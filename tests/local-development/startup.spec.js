@@ -59,7 +59,7 @@ test('app and Storybook start with every service mocked and no cloud configurati
   await page.goto('/suggestion/1');
   await expect(page.getByText('Add a safer crossing near City Hall', { exact: false }).first()).toBeVisible();
   await page.reload(); await expect(page.locator('[data-local-map="ready"]')).toHaveCount(1);
-  await page.goto('http://127.0.0.1:6016/iframe.html?id=embeddables-google-map--dark-roads&viewMode=story');
+  await page.goto('http://127.0.0.1:6016/iframe.html?id=components-maps-googlemap--dark-roads&viewMode=story');
   await expect(page.locator('[data-local-map="ready"]')).toBeVisible();
   await expect(page.locator('.gm-style > svg polyline').first()).toBeAttached();
   await expect(page.getByText('Google Maps is not configured for this build.')).toHaveCount(0);

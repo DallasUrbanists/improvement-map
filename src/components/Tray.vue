@@ -1,6 +1,6 @@
 <template>
   <div class="tray-layer" :class="{ 'tray-layer--open': open, 'tray-layer--dragging': dragging }" :data-position="positionName" :data-scrollable="scrollable">
-    <div class="tray-shell" :class="{ 'tray-shell--dragging': dragging, 'tray-shell--closed': !open }" :style="trayStyle">
+    <div ref="shellElement" class="tray-shell" :class="{ 'tray-shell--dragging': dragging, 'tray-shell--closed': !open }" :style="trayStyle">
       <aside ref="trayElement" class="tray" :class="panelClass" :data-theme="theme" :data-open="open" :data-surface-level="surfaceLevel === null ? 'transparent' : surfaceLevel" :aria-label="label" :aria-busy="busy || undefined" :inert="!open && !dragging">
         <div ref="headElement" class="tray__head"><slot name="head" /></div>
         <div ref="contentElement" class="tray__body" :tabindex="scrollable ? 0 : undefined" @scroll="emit('scroll', $event)">
@@ -13,7 +13,7 @@
         :class="handleClass"
         type="button"
         :aria-label="handleLabel || (open ? 'Close tray' : 'Open tray')"
-        :aria-expanded="toggleMaximizeOnClick ? maximize : open"
+        :aria-expanded="toggleMaximizeOnClick && maxAllowed ? maximize : open"
         :disabled="busy"
         @pointerdown="startDrag"
         @pointermove="moveDrag"
@@ -52,6 +52,7 @@ const surface = computed(() => {
   return props.surfaceLevel === null ? { ...palette, background: 'transparent' } : palette;
 });
 const trayElement = ref(null);
+const shellElement = ref(null);
 const contentElement = ref(null);
 const bodyContentElement = ref(null);
 const headElement = ref(null);
@@ -105,6 +106,11 @@ function updateContentMetrics() {
   const mediumHeight = Math.min(props.mediumHeight, effectiveMaxHeight.value);
   scrollable.value = naturalHeight.value > mediumHeight + 1;
   if (!scrollable.value && maximize.value) maximize.value = false;
+}
+function measureContentNow() {
+  cancelAnimationFrame(measureFrame);
+  measureFrame = 0;
+  updateContentMetrics();
 }
 watch(() => [props.maxHeight, effectiveMaxHeight.value, props.mediumHeight], () => { measureContent(); dragOffset.value = null; });
 
@@ -240,7 +246,7 @@ function toggleFromClick() {
   else if (!open.value && props.canDragOpen) setPosition(maximize.value ? 2 : 1);
 }
 
-defineExpose({ element: trayElement, content: contentElement, contentElement, headElement });
+defineExpose({ element: trayElement, shell: shellElement, content: contentElement, contentElement, headElement, measureContentNow, maxAllowed });
 </script>
 
 <style scoped>

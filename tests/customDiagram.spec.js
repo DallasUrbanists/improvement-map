@@ -50,6 +50,8 @@ test('custom coordinates update preview, comparison link, download, and reset wi
   });
   const original = await page.getByTestId('diagram-preview').getAttribute('src');
   const originalCoordinates = await page.getByLabel('Coordinates (latitude, longitude)').inputValue();
+  await expect(page.getByTestId('additional-diagram-preview')).toHaveCount(19, { timeout: 60000 });
+  await expect(page.locator('.diagram-view__location-grid')).toHaveAttribute('aria-busy', 'false');
   const originalGallery = await page.getByTestId('additional-diagram-preview').evaluateAll((images) => images.map((image) => image.getAttribute('src')));
   await page.getByLabel('Coordinates (latitude, longitude)').fill(`${center.lat}, ${center.lon}`);
   await page.getByRole('button', { name: 'Generate diagram', exact: true }).click();

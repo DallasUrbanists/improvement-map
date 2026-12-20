@@ -2,6 +2,7 @@ import { ref } from 'vue';
 import { setOptions, importLibrary } from '@googlemaps/js-api-loader';
 import { createNeighborhoodLabelLayer } from './neighborhoodLabels';
 import { railVisible } from './railSettings.js';
+import { withDeadline } from './deadline.js';
 
 const GOOGLE_MAPS_API_KEY =
   import.meta.env.VITE_GOOGLE_MAPS_API_KEY ||
@@ -197,24 +198,27 @@ if (typeof window !== 'undefined') {
     const msg =
       'Google Maps Authentication Error: Check that Maps JavaScript API, Places API, and Geocoding API are enabled in Google Cloud Console, and verify billing & HTTP Referrer restrictions.';
     console.error('[Google Maps Auth Failure]', msg);
-    googleMapsAuthError.value = msg;
+    googleMapsAuthError.value = 'The map is unavailable.';
   };
 }
 
 const placesCache = new Map();
 const reverseCache = new Map();
+function cacheAddress(cache, key, value) {
+  if (cache.size >= 100) cache.delete(cache.keys().next().value);
+  cache.set(key, value);
+}
 
 /**
  * Loads and initializes the Google Maps JavaScript SDK
  * @returns {Promise<typeof google.maps>}
  */
 export async function loadGoogleMaps() {
-  if (typeof window !== 'undefined' && window.google?.maps?.Map) {
-    return window.google.maps;
-  }
-
   if (googleMapsPromise) {
     return googleMapsPromise;
+  }
+  if (typeof window !== 'undefined' && window.google?.maps?.Map && window.google.maps.Marker) {
+    return window.google.maps;
   }
 
   googleMapsPromise = (async () => {
@@ -227,27 +231,28 @@ export async function loadGoogleMaps() {
         optionsConfigured = true;
       }
 
-      await Promise.all([
-        importLibrary('maps'),
-        importLibrary('places'),
-        importLibrary('geometry'),
-        importLibrary('geocoding'),
-        importLibrary('marker'),
-      ]);
-
       googleMapsAuthError.value = '';
+      // Address lookup is optional. A failed Places library must not take down
+      // the map, markers, or pin selection.
+      await withDeadline(12000, 'The map took too long to load.', () =>
+        Promise.all([importLibrary('maps'), importLibrary('marker')]));
       return window.google.maps;
     } catch (err) {
       console.warn('Google Maps SDK loading error:', err);
-      googleMapsAuthError.value = err?.message || 'Failed to load Google Maps SDK';
-      if (typeof window !== 'undefined' && window.google?.maps) {
-        return window.google.maps;
-      }
+      googleMapsPromise = null;
+      googleMapsAuthError.value = 'The map is unavailable.';
       throw err;
     }
   })();
 
   return googleMapsPromise;
+}
+
+async function geocoderFor(maps) {
+  if (!maps.Geocoder && optionsConfigured) {
+    await withDeadline(4000, 'Address lookup timed out.', () => importLibrary('geocoding'));
+  }
+  return new maps.Geocoder();
 }
 
 /**
@@ -268,22 +273,18 @@ export async function searchAddressWithGoogle(query) {
     const maps = await loadGoogleMaps();
 
     // 1. Try AutocompleteService if available
-    if (maps.places?.AutocompleteService) {
-      const autocomplete = new maps.places.AutocompleteService();
-      const predictions = await new Promise((resolve) => {
-        autocomplete.getPlacePredictions(
-          {
-            input: trimmed,
-            componentRestrictions: { country: 'us' },
-          },
-          (results, status) => {
-            if (status === maps.places.PlacesServiceStatus.OK && results) {
-              resolve(results);
-            } else {
-              resolve([]);
-            }
-          }
-        );
+    try {
+      const predictions = await withDeadline(3000, 'Address suggestions timed out.', async signal => {
+        if (!maps.places && optionsConfigured) await importLibrary('places');
+        signal.throwIfAborted();
+        if (!maps.places?.AutocompleteService) return [];
+        const autocomplete = new maps.places.AutocompleteService();
+        return new Promise(resolve => {
+          autocomplete.getPlacePredictions(
+            { input: trimmed, componentRestrictions: { country: 'us' } },
+            (results, status) => resolve(status === maps.places.PlacesServiceStatus.OK && results ? results : [])
+          );
+        });
       });
 
       if (predictions.length > 0) {
@@ -292,23 +293,27 @@ export async function searchAddressWithGoogle(query) {
           displayName: p.description,
           placeId: p.place_id,
         }));
-        placesCache.set(cacheKey, formatted);
+        cacheAddress(placesCache, cacheKey, formatted);
         return formatted;
       }
+    } catch (error) {
+      console.warn('Address suggestions unavailable, trying address lookup.', error);
     }
 
     // 2. Fallback to Google Geocoder
-    if (maps.Geocoder) {
-      const geocoder = new maps.Geocoder();
-      const geoResults = await new Promise((resolve) => {
+    if (maps.Geocoder || optionsConfigured) {
+      const geocoder = await geocoderFor(maps);
+      const geoResults = await withDeadline(4000, 'Address lookup timed out.', () => new Promise((resolve, reject) => {
         geocoder.geocode({ address: trimmed }, (results, status) => {
           if (status === maps.GeocoderStatus.OK && results) {
             resolve(results);
-          } else {
+          } else if (status === 'ZERO_RESULTS') {
             resolve([]);
+          } else {
+            reject(new Error('Address lookup unavailable.'));
           }
         });
-      });
+      }));
 
       const formatted = (geoResults || []).slice(0, 5).map((item) => ({
         id: item.place_id || `${item.geometry.location.lat()},${item.geometry.location.lng()}`,
@@ -318,14 +323,14 @@ export async function searchAddressWithGoogle(query) {
         placeId: item.place_id,
       }));
 
-      placesCache.set(cacheKey, formatted);
+      if (formatted.length) cacheAddress(placesCache, cacheKey, formatted);
       return formatted;
     }
 
-    return [];
+    throw new Error('Address lookup unavailable.');
   } catch (error) {
     console.warn('Google Maps address search error:', error);
-    return [];
+    throw error;
   }
 }
 
@@ -339,13 +344,13 @@ export async function resolveGooglePlace(placeIdOrAddress) {
 
   try {
     const maps = await loadGoogleMaps();
-    const geocoder = new maps.Geocoder();
+    const geocoder = await geocoderFor(maps);
 
     const request = placeIdOrAddress.startsWith('ChIJ') || placeIdOrAddress.length > 20
       ? { placeId: placeIdOrAddress }
       : { address: placeIdOrAddress };
 
-    const results = await new Promise((resolve, reject) => {
+    const results = await withDeadline(5000, 'Place lookup timed out.', () => new Promise((resolve, reject) => {
       geocoder.geocode(request, (res, status) => {
         if (status === maps.GeocoderStatus.OK && res && res[0]) {
           resolve(res[0]);
@@ -364,7 +369,7 @@ export async function resolveGooglePlace(placeIdOrAddress) {
           }
         }
       });
-    });
+    }));
 
     return {
       latitude: results.geometry.location.lat(),
@@ -396,26 +401,26 @@ export async function reverseGeocodeWithGoogle(lat, lng) {
 
   try {
     const maps = await loadGoogleMaps();
-    const geocoder = new maps.Geocoder();
+    const geocoder = await geocoderFor(maps);
 
-    const results = await new Promise((resolve) => {
+    const results = await withDeadline(4000, 'Address lookup timed out.', () => new Promise((resolve) => {
       geocoder.geocode(
         { location: { lat: Number(lat), lng: Number(lng) } },
         (res, status) => {
           if (status === maps.GeocoderStatus.OK && res && res[0]) {
             resolve(res[0].formatted_address);
           } else {
-            resolve(`${roundedLat}, ${roundedLng}`);
+            resolve('');
           }
         }
       );
-    });
+    }));
 
     const address = results || `${roundedLat}, ${roundedLng}`;
-    reverseCache.set(cacheKey, address);
+    if (results) cacheAddress(reverseCache, cacheKey, address);
     return address;
   } catch (error) {
     console.warn('Google reverse geocoding error:', error);
-    return `${Number(lat).toFixed(4)}, ${Number(lng).toFixed(4)}`;
+    return `${roundedLat}, ${roundedLng}`;
   }
 }

@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 for (const [story, side] of [['slide-from-left', 'left'], ['slide-from-right', 'right']]) {
   test(`drawer enters from ${side} and supports drag close/reopen`, async ({ page }, info) => {
     const theme = info.project.use.colorScheme || 'light';
-    const id = `containers-drawer--${story}`;
+    const id = `components-overlays-drawer--${story}`;
     const query = new URLSearchParams({ id, viewMode: 'story', globals: `theme:${theme}` });
     await page.goto(`iframe.html?${query}`);
     await expect(page.locator('html')).toHaveAttribute('data-storybook-ready', id);
@@ -12,7 +12,7 @@ for (const [story, side] of [['slide-from-left', 'left'], ['slide-from-right', '
     await expect(drawer).toHaveAttribute('data-open', 'false');
     await page.getByRole('button', { name: 'Open drawer', exact: true }).click();
     await expect(drawer).toHaveAttribute('data-open', 'true');
-    await expect(drawer.locator('.header-bar')).toHaveText('Drawer');
+    await expect(drawer.locator('.content-row--header')).toHaveText('Drawer');
     const backdrop = page.locator('.drawer-backdrop');
     await expect(drawer).toBeVisible();
     await expect(backdrop).toHaveCSS('opacity', '1');
@@ -22,7 +22,7 @@ for (const [story, side] of [['slide-from-left', 'left'], ['slide-from-right', '
     else expect(box.x + box.width).toBe(page.viewportSize().width);
 
     const closeHandle = page.locator('.drawer__handle');
-    await expect(drawer.locator('.header-bar .square-icon-button')).toHaveAttribute('aria-label', 'Close drawer');
+    await expect(drawer.locator('.content-row--header .action-button--square-icon')).toHaveAttribute('aria-label', 'Close drawer');
     const closeBox = await closeHandle.boundingBox();
     const drawerLayerZ = Number(await page.locator('.drawer-shell').evaluate(element => getComputedStyle(element).zIndex));
     const backdropZ = Number(await backdrop.evaluate(element => getComputedStyle(element).zIndex));
@@ -52,7 +52,7 @@ for (const [story, side] of [['slide-from-left', 'left'], ['slide-from-right', '
   });
 
   test(`closed ${side} drawer hides the handle when opening is disabled`, async ({ page }) => {
-    const id = `containers-drawer--${story}`;
+    const id = `components-overlays-drawer--${story}`;
     const query = new URLSearchParams({
       id,
       viewMode: 'story',

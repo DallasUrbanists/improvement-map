@@ -16,6 +16,8 @@ const MARKER_BOB_EASING_KEY = 'improvement_map_marker_bob_easing';
 const MARKER_SPOTLIGHT_SIZE_KEY = 'improvement_map_marker_spotlight_size';
 const MARKER_SPOTLIGHT_FEATHER_KEY = 'improvement_map_marker_spotlight_feather';
 const BROWSE_LIST_SCROLL_STORAGE_KEY = 'improvement_map_browse_list_scroll';
+// Retained public-data key used to restore Browse context when opening TV mode.
+const PRESENTATION_BROWSE_SNAPSHOT_KEY = 'presentation-browse-snapshot-v1';
 const AUTHOR_PROFILE_STORAGE_KEY = 'improvement_map_author_profile';
 const ACTIVE_INFOWINDOW_SUGGESTION_KEY = 'improvement_map_active_infowindow_suggestion_id';
 
@@ -115,12 +117,36 @@ export function loadWizardDraft() {
     const initial = getInitialDraft();
     if (raw) {
       const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return initial;
+      const text = value => typeof value === 'string' ? value : '';
+      const coordinate = value => {
+        if (typeof value === 'string' && value.trim()) value = Number(value);
+        return Number.isFinite(value) ? value : null;
+      };
+      const savedPhotos = Array.isArray(parsed.photos) ? parsed.photos : [];
+      const photos = savedPhotos.filter(photo => photo && typeof photo === 'object' && !Array.isArray(photo));
+      // A partial draft still has value. Keep valid images, but make the user
+      // review the list if a damaged entry had to be omitted on restore.
+      const missingPhoto = photos.length !== savedPhotos.length ||
+        (parsed.photos != null && !Array.isArray(parsed.photos));
       return {
         ...initial,
         ...parsed,
+        step: [1, 2, 3, 4].includes(parsed.step) ? parsed.step : 1,
+        details: text(parsed.details),
+        photos,
+        ...(missingPhoto ? { photosOmitted: 'unreadable' } : {}),
+        location: {
+          ...initial.location,
+          ...parsed.location,
+          latitude: coordinate(parsed.location?.latitude),
+          longitude: coordinate(parsed.location?.longitude),
+          address: text(parsed.location?.address),
+          description: text(parsed.location?.description),
+        },
         author: {
-          name: (parsed.author?.name !== undefined && parsed.author?.name !== '') ? parsed.author.name : initial.author.name,
-          email: (parsed.author?.email !== undefined && parsed.author?.email !== '') ? parsed.author.email : initial.author.email,
+          name: text(parsed.author?.name) || initial.author.name,
+          email: text(parsed.author?.email) || initial.author.email,
         }
       };
     }
@@ -134,8 +160,20 @@ export function loadWizardDraft() {
 export function saveWizardDraft(draftData) {
   try {
     localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draftData));
+    return 'saved';
   } catch (err) {
+    // An oversized photo batch must not strand later text edits behind an older
+    // draft. Keep all bytes in memory for this submission and flag the partial
+    // copy so a reload never silently drops attachments.
+    if (err?.name === 'QuotaExceededError' && draftData.photos?.length) {
+      try {
+        const withoutPhotos = { ...draftData, photos: [], photosOmitted: true };
+        localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(withoutPhotos));
+        return 'text-only';
+      } catch { /* Even the smaller draft may exceed the origin's quota. */ }
+    }
     console.warn('Failed to save wizard draft to storage:', err);
+    return 'unavailable';
   }
 }
 
@@ -200,21 +238,18 @@ export function setStoredBrowseTab(tab) {
   }
 }
 
+function isMapView(view) {
+  return Number.isFinite(view?.lat) && Math.abs(view.lat) <= 90
+    && Number.isFinite(view.lng) && Math.abs(view.lng) <= 180
+    && Number.isFinite(view.zoom) && view.zoom >= 0 && view.zoom <= 30;
+}
+
 export function getStoredMapView() {
   try {
     const raw = localStorage.getItem(MAP_VIEW_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (
-        typeof parsed.lat === 'number' &&
-        !isNaN(parsed.lat) &&
-        typeof parsed.lng === 'number' &&
-        !isNaN(parsed.lng) &&
-        typeof parsed.zoom === 'number' &&
-        !isNaN(parsed.zoom)
-      ) {
-        return parsed;
-      }
+      if (isMapView(parsed)) return parsed;
     }
   } catch (err) {
     console.warn('Failed to parse map view from storage:', err);
@@ -224,15 +259,7 @@ export function getStoredMapView() {
 
 export function setStoredMapView(view) {
   try {
-    if (
-      view &&
-      typeof view.lat === 'number' &&
-      !isNaN(view.lat) &&
-      typeof view.lng === 'number' &&
-      !isNaN(view.lng) &&
-      typeof view.zoom === 'number' &&
-      !isNaN(view.zoom)
-    ) {
+    if (isMapView(view)) {
       localStorage.setItem(MAP_VIEW_STORAGE_KEY, JSON.stringify(view));
     }
   } catch (err) {
@@ -372,4 +399,18 @@ export function setStoredBrowseListScroll(top) {
   } catch (err) {
     console.warn('Failed to save browse list scroll to storage:', err);
   }
+}
+
+export function getStoredPresentationBrowseSnapshot() {
+  try {
+    const raw = localStorage.getItem(PRESENTATION_BROWSE_SNAPSHOT_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+
+export function setStoredPresentationBrowseSnapshot(snapshot) {
+  try {
+    if (snapshot) localStorage.setItem(PRESENTATION_BROWSE_SNAPSHOT_KEY, JSON.stringify(snapshot));
+    else localStorage.removeItem(PRESENTATION_BROWSE_SNAPSHOT_KEY);
+  } catch { /* This public camera/selection snapshot is optional. */ }
 }

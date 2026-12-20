@@ -22,6 +22,31 @@ async function waitForWritesSettled(page) {
   })).toBe(true);
 }
 
+test('the controller releases its idea switch when Google Maps never settles', async ({ browser, baseURL }) => {
+  const server = new PresentationTestServer({ appOrigin: new URL(baseURL).origin });
+  const { context, page, errors } = await presentationPage(browser, server, baseURL, { width: 390, height: 844 });
+  try {
+    await page.goto(appPath(baseURL, '/tv'));
+    await page.getByRole('button', { name: 'Start presentation' }).click();
+    await expect(page.locator('.tv-presenter-code')).toHaveText('01234');
+    await page.goto(appPath(baseURL, '/remote#pair=01234'));
+    const queue = page.getByRole('group', { name: 'All ideas in the current result order' });
+    await queue.getByRole('button', { name: /Safer crossing at Elm Street/ }).click();
+    await expect(page.locator('[data-presentation-map="controller"].fake-map')).toBeVisible();
+    await waitForWritesSettled(page);
+    await page.evaluate(() => {
+      window.google.maps.Map.prototype.panTo = () => {};
+      window.google.maps.Map.prototype.setZoom = () => {};
+    });
+    await queue.getByRole('button', { name: /Protected bike lane on Main Street/ }).click();
+    await expect(page.locator('.remote-map-transition-lock')).toBeVisible();
+    await expect(page.locator('.remote-map-transition-lock')).toHaveCount(0, { timeout: 8000 });
+    await page.getByRole('button', { name: 'Description', exact: true }).click();
+    await expect.poll(() => [...server.sessions.values()][0].state.mode).toBe('description');
+    expect(errors).toEqual([]);
+  } finally { await context.close(); }
+});
+
 test('TV, presenter, and two audience contexts stay synchronized without sharing viewer state', async ({ browser, baseURL }) => {
   const server = new PresentationTestServer({ appOrigin: new URL(baseURL).origin });
   const tv = await presentationPage(browser, server, baseURL, { width: 1920, height: 1080 });

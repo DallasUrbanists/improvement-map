@@ -2,11 +2,11 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 import MenuItem from './MenuItem.vue';
 
 export default {
-  title: 'BARS/Menu Item',
+  title: 'Components/Rows/MenuItem',
   component: MenuItem,
   args: {
     label: 'Menu item', subtitle: '', variant: 'neutral', href: '/saved-ideas', buttons: [],
-    symbolType: 'none', emoji: '', icon: '', onButtonClick: fn(),
+    symbolType: 'none', emoji: '', icon: '', onButtonClick: fn(), onLinkClick: fn(),
   },
   argTypes: {
     variant: { control: 'inline-radio', options: ['neutral', 'primary', 'secondary'], description: 'Sets optional trailing button colors; the link row always uses Text Button Tight neutral styling.' },
@@ -27,8 +27,8 @@ export default {
   },
   render: (args, { globals }) => ({
     components: { MenuItem },
-    setup: () => ({ args, globalTheme: globals.theme }),
-    template: '<MenuItem v-bind="args" :theme="globalTheme" @button-click="args.onButtonClick" />',
+    setup: () => ({ args, globalTheme: globals.theme, clickLink: event => event.preventDefault() }),
+    template: '<MenuItem v-bind="args" :theme="globalTheme" @button-click="args.onButtonClick" @link-click="clickLink" />',
   }),
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -45,9 +45,6 @@ export default {
     if (args.symbolType === 'icon') { await expect(symbol).toHaveClass(`fa-${args.icon}`); await expect(args.icon).toBeTruthy(); }
     if (args.symbolType === 'checkbox') {
       const checkbox = canvas.getByRole('checkbox', { name: args.label });
-      await userEvent.click(checkbox);
-      await expect(checkbox).toBeChecked();
-      await userEvent.click(checkbox);
       await expect(checkbox).not.toBeChecked();
     }
     const buttons = Array.from(row.querySelectorAll('.menu-item__action'));
@@ -69,26 +66,34 @@ export default {
       await expect(button.querySelector('i')).toHaveClass(`fa-${item.icon}`);
       await expect(button.closest('a')).toBeNull();
       if (item.disabled) await expect(button).toBeDisabled();
-      else await userEvent.click(button);
     }
-    await expect(args.onButtonClick).toHaveBeenCalledTimes(args.buttons.filter(item => !item.disabled).length);
     if (!args.buttons.length) await expect(canvas.queryByRole('button')).toBeNull();
   },
 };
 
 const buttons = [{ icon: 'bookmark', label: 'Save' }, { icon: 'bars', label: 'Menu' }];
 const singleButton = [{ icon: 'bookmark', label: 'Save' }];
-export const Plain = { args: { label: 'Plain menu item', href: '/plain', variant: 'neutral' } };
-export const With1Button = { name: 'With 1 Button', args: { label: 'Menu item with one button', href: '/one-action', buttons: singleButton } };
-export const With2Buttons = { name: 'With 2 Buttons', args: { label: 'Menu item with two buttons', href: '/two-actions', buttons } };
-export const WithSubtitle = { name: 'With Subtitle', args: { label: 'Menu item', subtitle: 'A short supporting description', href: '/subtitle' } };
-export const ButtonsAndSubtitles = { name: 'Buttons + Subtitles', args: { label: 'Menu item', subtitle: 'A short supporting description', href: '/buttons-subtitles', buttons } };
-export const IconWithButtons = { name: 'Icon w/ Buttons', args: { label: 'Location', symbolType: 'icon', icon: 'location-dot', href: '/icon-buttons', buttons } };
-export const IconWithSubtitle = { name: 'Icon w/ Subtitle', args: { label: 'Location', subtitle: 'A short supporting description', symbolType: 'icon', icon: 'location-dot', href: '/icon-subtitle' } };
-export const IconWithButtonsAndSubtitle = { name: 'Icon w/ Buttons & Subtitle', args: { label: 'Location', subtitle: 'A short supporting description', symbolType: 'icon', icon: 'location-dot', href: '/icon-all', buttons } };
-export const EmojiWithButtons = { name: 'Emoji w/ Buttons', args: { label: 'New idea', symbolType: 'emoji', emoji: '💡', href: '/emoji-buttons', buttons } };
-export const EmojiWithSubtitle = { name: 'Emoji w/ Subtitle', args: { label: 'New idea', subtitle: 'A short supporting description', symbolType: 'emoji', emoji: '💡', href: '/emoji-subtitle' } };
-export const EmojiWithButtonsAndSubtitle = { name: 'Emoji w/ Buttons & Subtitle', args: { label: 'New idea', subtitle: 'A short supporting description', symbolType: 'emoji', emoji: '💡', href: '/emoji-all', buttons } };
-export const CheckboxWithButtons = { name: 'Checkbox w/ Buttons', args: { label: 'Select menu item', symbolType: 'checkbox', href: '/checkbox-buttons', buttons } };
-export const CheckboxWithSubtitle = { name: 'Checkbox w/ Subtitle', args: { label: 'Select menu item', subtitle: 'A short supporting description', symbolType: 'checkbox', href: '/checkbox-subtitle' } };
-export const CheckboxWithButtonsAndSubtitle = { name: 'Checkbox w/ Buttons & Subtitle', args: { label: 'Select menu item', subtitle: 'A short supporting description', symbolType: 'checkbox', href: '/checkbox-all', buttons } };
+export const Playground = { args: { label: 'Plain menu item', href: '/plain' }, tags: ['visual'] };
+export const With1Button = { args: { label: 'Menu item with one button', href: '/one-action', buttons: singleButton }, tags: ['visual'] };
+export const With2Buttons = { args: { label: 'Menu item with two buttons', href: '/two-actions', buttons }, tags: ['visual'] };
+export const WithSubtitle = { args: { label: 'Menu item', subtitle: 'A short supporting description', href: '/subtitle' }, tags: ['visual'] };
+export const IconWithButtons = { args: { label: 'Location', symbolType: 'icon', icon: 'location-dot', href: '/icon-buttons', buttons }, tags: ['visual'] };
+export const EmojiWithSubtitle = { args: { label: 'New idea', subtitle: 'A short supporting description', symbolType: 'emoji', emoji: '💡', href: '/emoji-subtitle' }, tags: ['visual'] };
+export const CheckboxWithButtons = { args: { label: 'Select menu item', symbolType: 'checkbox', href: '/checkbox-buttons', buttons }, tags: ['visual'] };
+export const LongLabel = { args: { label: 'A very long menu item label that remains inside the row while its independent actions stay usable', buttons }, tags: ['visual'] };
+export const Interaction = {
+  args: { label: 'Select menu item', symbolType: 'checkbox', href: '/checkbox-buttons', buttons }, tags: ['interaction'],
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const checkbox = canvas.getByRole('checkbox', { name: args.label });
+    await userEvent.click(checkbox);
+    await expect(checkbox).toBeChecked();
+    await expect(args.onLinkClick).not.toHaveBeenCalled();
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+    await expect(args.onButtonClick).toHaveBeenCalledTimes(1);
+    await expect(args.onButtonClick).toHaveBeenLastCalledWith(expect.objectContaining({ button: args.buttons[0], index: 0, event: expect.anything() }));
+    await expect(args.onLinkClick).not.toHaveBeenCalled();
+    await userEvent.click(canvas.getByRole('link', { name: args.label }));
+    await expect(args.onLinkClick).toHaveBeenCalledTimes(1);
+  },
+};

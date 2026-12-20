@@ -15,8 +15,9 @@
       tabindex="-1"
       @keydown.esc.stop.prevent="close"
     >
-      <HeaderBar
+      <ContentRow
         class="floating-modal__header"
+        as="header"
         :theme="theme"
         variant="neutral"
         :surface-level="surfaceLevel"
@@ -28,17 +29,19 @@
       >
         <template #actions>
           <template v-for="(button, index) in headerButtons" :key="`${button.type}-${button.label}-${index}`">
-            <TextButton
+            <ActionButton
               v-if="button.type === 'text'"
               v-bind="buttonProps(button)"
+              presentation="text"
               layout="tight"
               :theme="theme"
               :surface-level="surfaceLevel"
               @click="$emit('header-button-click', { button, index })"
             />
-            <SquareIconButton
+            <ActionButton
               v-else-if="button.type === 'icon'"
               v-bind="buttonProps(button)"
+              presentation="square-icon"
               layout="tight"
               :theme="theme"
               :surface-level="surfaceLevel"
@@ -46,17 +49,18 @@
             />
           </template>
         </template>
-      </HeaderBar>
+      </ContentRow>
       <div ref="content" class="floating-modal__content" tabindex="0" @scroll="$emit('scroll', $event)">
         <slot />
       </div>
       <footer v-if="footerButtons.length || $slots.footer" class="floating-modal__footer" :data-theme="theme">
         <slot name="footer" />
         <div v-if="footerButtons.length" class="floating-modal__footer-actions">
-        <TextButton
+        <ActionButton
           v-for="(button, index) in footerButtons"
           :key="`${button.label}-${index}`"
           v-bind="buttonProps(button)"
+          presentation="text"
           layout="tight"
           variant="neutral"
           :theme="theme"
@@ -71,9 +75,8 @@
 
 <script setup>
 import { computed, nextTick, onActivated, onDeactivated, onBeforeUnmount, ref, watch } from 'vue';
-import HeaderBar from './HeaderBar.vue';
-import SquareIconButton from './SquareIconButton.vue';
-import TextButton from './TextButton.vue';
+import ContentRow from './ContentRow.vue';
+import ActionButton from './ActionButton.vue';
 import { buttonColors } from '../design/buttonColors.js';
 
 /** Floating, viewport-height modal with a fixed header and independently scrolling content. */
@@ -237,8 +240,8 @@ onBeforeUnmount(() => {
 .floating-modal--right { right: 4px; }
 .floating-modal--full.map-ui { top: 8px; right: 8px; bottom: 8px; left: 8px; width: auto; max-width: none; margin: 0; transform: none; }
 .floating-modal__header { flex: 0 0 49px; overflow: hidden; border-radius: 8px 8px 0 0; }
-.floating-modal__header :deep(.header-bar__text) { flex: 1 1 auto; }
-.floating-modal__header :deep(.text-button), .floating-modal__header :deep(.square-icon-button) { flex-shrink: 0; }
+.floating-modal__header :deep(.content-row__leading) { flex: 1 1 auto; }
+.floating-modal__header :deep(.action-button) { flex-shrink: 0; }
 .floating-modal__content {
   box-sizing: border-box;
   flex: 1 1 auto;
@@ -258,6 +261,6 @@ onBeforeUnmount(() => {
   background: var(--floating-modal-surface);
 }
 .floating-modal__footer-actions { display: flex; }
-.floating-modal__footer :deep(.text-button) { box-sizing: border-box; width: 0; flex: 1 1 0; min-width: 0; border-top: 0; border-bottom: 0; border-radius: 0; }
-.floating-modal__footer :deep(.text-button + .text-button) { border-left: 0; }
+.floating-modal__footer :deep(.action-button) { box-sizing: border-box; width: 0; flex: 1 1 0; min-width: 0; border-top: 0; border-bottom: 0; border-radius: 0; }
+.floating-modal__footer :deep(.action-button + .action-button) { border-left: 0; }
 </style>

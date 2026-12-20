@@ -42,3 +42,17 @@ test('blocked and corrupt storage retain usable in-memory state', () => {
     assert.match(state.notice.value, /cannot be remembered/);
   }
 });
+test('unreadable welcome preferences are not overwritten by initialization or later choices', () => {
+  for (const raw of ['{broken', JSON.stringify({ version: 2, initialized: true, skipWelcome: true, acknowledged: '8.0.0' })]) {
+    const local = storage();
+    local.setItem(ANNOUNCEMENT_KEY, raw);
+    const state = createAnnouncementStore(local, storage());
+    state.initialize('5.3.0');
+    state.skip(true);
+    state.acknowledge('5.4.0');
+    assert.equal(local.getItem(ANNOUNCEMENT_KEY), raw);
+    assert.equal(state.read().acknowledged, '5.4.0');
+    assert.equal(state.read().skipWelcome, true);
+    assert.match(state.notice.value, /cannot be remembered/);
+  }
+});

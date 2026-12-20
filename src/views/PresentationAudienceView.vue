@@ -31,9 +31,21 @@
           <div class="map-ui audience-idea-title">{{ session.content.summary }}</div>
         </div>
         <div v-show="displayed.mode === 'photo'" class="audience-photo">
-          <PresentationStreetmix v-if="activeItem?.kind === 'streetmix'" :item="activeItem" :idea-id="session.content.id" :idea-title="session.content.summary" />
+          <div v-if="activeItem?.kind === 'streetmix'" class="audience-streetmix">
+            <PresentationStreetmix :item="activeItem" :idea-id="session.content.id" :idea-title="session.content.summary" />
+          </div>
           <PresentationPhoto v-else :src="activeItem?.url || ''" :alt="activeItem?.caption || session.content.summary" :frame="displayed.photoFrame" :item="activeItem" :interactive="activeItem?.kind !== 'streetmix'" :aspect-ratio="1" @frame="photoFrameChanged" />
           <div class="map-ui audience-idea-title">{{ session.content.summary }}<span v-if="captionVisible"> · {{ activeItem?.caption }}</span></div>
+          <div class="audience-bottom-controls" role="group" aria-label="Browse audience photos">
+            <button type="button" class="presentation-button" :disabled="albumIndex <= 0" aria-label="Previous photo" @click="movePhoto(-1)"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+            <span class="presentation-button" aria-live="polite">{{ albumIndex + 1 }} / {{ album.length }}</span>
+            <button type="button" class="presentation-button" :disabled="albumIndex >= album.length - 1" aria-label="Next photo" @click="movePhoto(1)"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+            <template v-if="activeItem?.kind !== 'streetmix'">
+              <button type="button" class="presentation-button" :disabled="displayed.photoFrame.scale <= 1" aria-label="Zoom photo out" @click="zoomPhoto(-0.25)"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+              <button type="button" class="presentation-button" :disabled="displayed.photoFrame.scale >= 4" aria-label="Zoom photo in" @click="zoomPhoto(0.25)"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+              <button type="button" class="presentation-button" @click="reframePhoto">Reframe</button>
+            </template>
+          </div>
         </div>
         <div v-show="displayed.mode === 'description'" class="audience-description">
           <article class="presentation-card audience-description-card">
@@ -43,24 +55,14 @@
         </div>
       </div>
 
-      <nav class="audience-viewer-controls" role="group" aria-label="Choose personal view">
-        <button v-for="tab in tabs" :key="tab.mode" type="button" class="presentation-button" :aria-pressed="session.audienceView.mode === tab.mode" @click="setTab(tab.mode)">{{ tab.label }}</button>
-      </nav>
+      <div class="audience-viewer-controls" role="group" aria-label="Choose personal view">
+        <button v-for="tab in tabs" :key="tab.mode" type="button" class="presentation-button" :aria-pressed="session.audienceView.mode === tab.mode" :disabled="tab.mode === 'photo' && !album.length" @click="setTab(tab.mode)">{{ tab.label }}</button>
+      </div>
       <div class="audience-status-control">
         <span v-if="following" class="audience-status-chip" role="status">{{ session.transportState === 'reconnecting' ? 'Reconnecting' : 'Following presenter' }}</span>
         <button v-else type="button" class="presentation-button" @click="returnToPresenter">Return to presenter</button>
       </div>
 
-      <div v-if="displayed.mode === 'photo'" class="audience-bottom-controls" role="group" aria-label="Browse audience photos">
-        <button type="button" class="presentation-button" :disabled="albumIndex <= 0" aria-label="Previous photo" @click="movePhoto(-1)"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
-        <span class="presentation-button" aria-live="polite">{{ albumIndex + 1 }} / {{ album.length }}</span>
-        <button type="button" class="presentation-button" :disabled="albumIndex >= album.length - 1" aria-label="Next photo" @click="movePhoto(1)"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
-        <template v-if="activeItem?.kind !== 'streetmix'">
-          <button type="button" class="presentation-button" :disabled="displayed.photoFrame.scale <= 1" aria-label="Zoom photo out" @click="zoomPhoto(-0.25)"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
-          <button type="button" class="presentation-button" :disabled="displayed.photoFrame.scale >= 4" aria-label="Zoom photo in" @click="zoomPhoto(0.25)"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
-          <button type="button" class="presentation-button" @click="reframePhoto">Reframe</button>
-        </template>
-      </div>
       <p v-if="session.transportState === 'reconnecting'" class="audience-reconnect presentation-muted" role="status">Connection interrupted. Showing the last synchronized presentation.</p>
       <p v-else-if="session.transportState === 'disabled'" class="audience-reconnect presentation-muted" role="status">{{ session.transportError }} HTTP updates are active.</p>
       <p v-if="session.error" class="presentation-error" role="alert">{{ session.error }}</p>

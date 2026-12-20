@@ -7,7 +7,7 @@ const variants = ['neutral', 'primary', 'secondary'];
 const choices = [1, 2, 3];
 
 export default {
-  title: 'BUTTONS/Pill text',
+  title: 'Components/Actions/PillText',
   component: PillText,
   args: { size: 'regular', variant: 'neutral', label: 'Pill text', selectable: false, onclick: undefined },
   argTypes: {
@@ -15,15 +15,21 @@ export default {
     variant: { control: 'inline-radio', options: variants, description: 'Color treatment from the shared app palette.' },
     label: { control: 'text' },
     selectable: { control: 'boolean', description: 'Tracks selected state when clicked.' },
+    disabled: { control: 'boolean', description: 'Prevents activating an actionable or selectable pill.' },
     onclick: { control: false, table: { disable: true } },
     selected: { control: false, table: { disable: true } },
     'onUpdate:selected': { control: false, table: { disable: true } },
   },
   parameters: {
     layout: 'fullscreen',
-    controls: { include: ['size', 'variant', 'label', 'selectable'] },
+    controls: { include: ['size', 'variant', 'label', 'selectable', 'disabled'] },
     docs: { description: { component: 'Draft. A compact, rounded text label in the Neutral, Primary or Secondary palette. Size is 0.75em, 1em or 1.5em relative to its parent. Supplying onclick renders a native button; without it the pill is a span. Selectable pills track and expose their selected state, and can bind `selected` for exclusive groups. Theme follows the global toolbar.' } },
   },
+  render: (args, { globals }) => ({
+    components: { PillText },
+    setup: () => ({ args, globalTheme: globals.theme, updateSelected: value => { args.selected = value; } }),
+    template: '<PillText v-bind="args" :theme="globalTheme" @update:selected="updateSelected" />',
+  }),
 };
 
 const renderSizes = (args, { globals }) => ({
@@ -32,8 +38,14 @@ const renderSizes = (args, { globals }) => ({
   template: '<PillText v-for="size in sizes" :key="size" :size="size" :variant="args.variant" :label="size" :selectable="args.selectable" :theme="globalTheme" />',
 });
 
-export const Neutral = {
+export const Playground = { tags: ['visual'], play: async ({ canvasElement, args }) => {
+  const pill = within(canvasElement).getByText(args.label);
+  await expect(pill.tagName).toBe('SPAN');
+  await expect(pill).toHaveAttribute('data-size', args.size);
+} };
+export const Sizes = {
   args: { variant: 'neutral', selectable: false },
+  tags: ['visual'],
   render: renderSizes,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -45,11 +57,21 @@ export const Neutral = {
   },
 };
 
-export const Primary = { args: { variant: 'primary', selectable: false }, render: renderSizes };
-export const Secondary = { args: { variant: 'secondary', selectable: false }, render: renderSizes };
-
-export const Clickable = {
+export const Clickable = { args: { onclick: fn(), label: 'Open details' }, tags: ['visual'], play: async ({ canvasElement, args }) => {
+  await expect(within(canvasElement).getByRole('button', { name: args.label })).toBeEnabled();
+} };
+export const DisabledInteraction = { args: { onclick: fn(), label: 'Unavailable', disabled: true }, tags: ['interaction'], play: async ({ canvasElement, args }) => {
+  const button = within(canvasElement).getByRole('button', { name: args.label });
+  await expect(button).toBeDisabled();
+  await userEvent.click(button);
+  await expect(args.onclick).not.toHaveBeenCalled();
+} };
+export const Selected = { args: { selectable: true, selected: true, onclick: fn(), label: 'Selected' }, tags: ['visual'], play: async ({ canvasElement, args }) => {
+  await expect(within(canvasElement).getByRole('button', { name: args.label })).toHaveAttribute('aria-pressed', 'true');
+} };
+export const ClickableInteraction = {
   args: { onclick: fn() },
+  tags: ['interaction'],
   render: (args, { globals }) => ({
     components: { PillText },
     setup: () => ({ args, globalTheme: globals.theme, variants }),
@@ -66,8 +88,9 @@ export const Clickable = {
   },
 };
 
-export const Selectable = {
+export const ExclusiveSelectionInteraction = {
   args: { selectable: true, onclick: fn() },
+  tags: ['interaction'],
   render: (args, { globals }) => {
     const selectedByVariant = reactive({ neutral: null, primary: null, secondary: null });
     const updateSelection = (variant, choice, selected) => {

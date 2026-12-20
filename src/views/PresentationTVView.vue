@@ -21,12 +21,13 @@
           <PresentationQr v-if="presenterLink" :value="presenterLink" label="presenter pairing link" />
           <div class="tv-presenter-code">{{ formatPresentationCode(session.credential?.presenterCode) }}</div>
           <p v-if="session.error" class="presentation-error" role="alert">{{ session.error }}</p>
+          <p v-if="session.endError" class="presentation-error" role="alert">{{ session.endError }}</p>
           <p class="presentation-muted">Pairing code expires in {{ pairingTimeRemaining }}.</p>
           <RouterLink class="presentation-link" to="/remote">Open presenter remote on this device</RouterLink>
           <div class="tv-setup-actions" aria-label="TV setup controls">
             <button type="button" class="presentation-button" @click="toggleFullscreen">{{ fullscreen ? 'Exit fullscreen' : 'Fullscreen' }}</button>
-            <button type="button" class="presentation-button" @click="repairCode">New pairing code</button>
-            <button type="button" class="presentation-button" @click="endSession">End</button>
+            <button type="button" class="presentation-button" :disabled="session.ending || repairing" @click="repairCode">New pairing code</button>
+            <button type="button" class="presentation-button" :disabled="session.ending" @click="endSession">{{ session.ending ? 'Ending…' : 'End' }}</button>
           </div>
         </div>
       </div>
@@ -50,7 +51,9 @@
         <div v-show="!session.content || !['map', 'photo', 'description'].includes(state.mode)" class="tv-setup"><div class="presentation-card tv-setup-card"><h1>Waiting for an idea</h1><p class="presentation-muted">Choose an idea from Find ideas on the remote.</p></div></div>
 
         <div class="tv-connection" :class="{ 'is-connected': session.status === 'active', 'is-reconnecting': session.transportState === 'reconnecting', 'has-error': Boolean(session.error || session.transportError) }" role="status" aria-live="polite">
-          <template v-if="session.transportState === 'reconnecting'">Reconnecting · showing the last received presentation</template>
+          <template v-if="session.ending">Ending presentation…</template>
+          <template v-else-if="session.endError">{{ session.endError }}</template>
+          <template v-else-if="session.transportState === 'reconnecting'">Reconnecting · showing the last received presentation</template>
           <template v-else-if="session.transportState === 'disabled'">HTTP updates active · {{ session.transportError }}</template>
           <template v-else-if="session.error">Connected · {{ session.error }}</template>
           <template v-else>Presentation connected</template>
@@ -67,15 +70,15 @@
           <PresentationQr v-if="presenterLink" :value="presenterLink" label="replacement presenter pairing link" />
           <div class="tv-presenter-code">{{ formatPresentationCode(session.credential?.presenterCode) }}</div>
         </div>
-        <div class="tv-local-menu" aria-label="TV presentation controls" @keydown.esc.stop.prevent="showControls = false">
-          <button type="button" class="map-ui map-ui-button map-icon-button tv-menu-trigger" :aria-label="showControls ? 'Close TV controls' : 'Open TV controls'" :aria-expanded="showControls" aria-controls="tv-local-menu-panel" @click="showControls = !showControls">
+        <div class="tv-local-menu" aria-label="TV presentation controls">
+          <button ref="menuTrigger" type="button" class="map-ui map-ui-button map-icon-button tv-menu-trigger" :aria-label="showControls ? 'Close TV controls' : 'Open TV controls'" :aria-expanded="showControls" aria-haspopup="menu" :aria-controls="showControls ? 'tv-local-menu-panel' : undefined" @click="toggleMenu">
             <i :class="showControls ? 'fa-solid fa-xmark' : 'fa-solid fa-bars'" aria-hidden="true"></i>
           </button>
-          <div v-if="showControls" id="tv-local-menu-panel" class="tv-local-menu-panel map-ui" role="menu" aria-label="TV controls">
-            <button type="button" role="menuitem" class="map-ui-button w-full" @click="toggleFullscreen(); showControls = false"><i :class="fullscreen ? 'fa-solid fa-compress' : 'fa-solid fa-expand'" aria-hidden="true"></i>{{ fullscreen ? 'Exit fullscreen' : 'Fullscreen' }}</button>
-            <button type="button" role="menuitem" class="map-ui-button w-full" @click="repairCode(); showControls = false"><i class="fa-solid fa-link" aria-hidden="true"></i>Re-pair</button>
+          <div v-if="showControls" ref="menuPanel" id="tv-local-menu-panel" class="tv-local-menu-panel map-ui" role="menu" aria-label="TV controls" @keydown="onMenuKeydown" @focusout="onMenuFocusOut">
+            <button type="button" role="menuitem" class="map-ui-button tv-local-menu-item" @click="toggleFullscreen(); closeMenu()"><i :class="fullscreen ? 'fa-solid fa-compress' : 'fa-solid fa-expand'" aria-hidden="true"></i>{{ fullscreen ? 'Exit fullscreen' : 'Fullscreen' }}</button>
+            <button type="button" role="menuitem" class="map-ui-button tv-local-menu-item" :disabled="session.ending || repairing" @click="repairCode(); closeMenu()"><i class="fa-solid fa-link" aria-hidden="true"></i>Re-pair</button>
             <div class="menu-divider" role="separator"></div>
-            <button type="button" role="menuitem" class="map-ui-button w-full" @click="endSession(); showControls = false"><i class="fa-solid fa-stop" aria-hidden="true"></i>End presentation</button>
+            <button type="button" role="menuitem" class="map-ui-button tv-local-menu-item" :disabled="session.ending" @click="endSession(); closeMenu()"><i class="fa-solid fa-stop" aria-hidden="true"></i>End presentation</button>
           </div>
         </div>
       </div>
@@ -93,16 +96,18 @@ import PresentationStreetmix from '../components/PresentationStreetmix.vue';
 import { submissionEmoji } from '../services/emojiMapMarker.js';
 import { presentationIsEnabled, getActivePresentationCredential } from '../services/presentationApi.js';
 import { formatPresentationCode } from '../services/presentationState.js';
+import { usePresentationMenu } from '../services/presentationMenu.js';
 import { presentationLink, readBrowsePresentationSnapshot } from '../services/presentationLinks.js';
 import { leaveOrEndPresentation, presentationSession as session, reportReceiverRender, restorePresentationSession, stopPresentationSession, writableViewState } from '../services/presentationSession.js';
 
 const enabled = presentationIsEnabled();
 const configuredApi = Boolean(import.meta.env.VITE_API_BASE_URL || 'https://api.dallasurbanists.org');
 const starting = ref(false);
+const repairing = ref(false);
 const startInFullscreen = ref(true);
 const fullscreen = ref(false);
 const showPairing = ref(false);
-const showControls = ref(false);
+const { menuOpen: showControls, menuTrigger, menuPanel, toggleMenu, closeMenu, onMenuKeydown, onMenuFocusOut } = usePresentationMenu();
 const now = ref(Date.now());
 const state = writableViewState;
 const mediaItem = computed(() => session.content?.album?.find(item => item.id === state.value.albumItemId) || null);
@@ -151,12 +156,17 @@ function toggleFullscreen() {
   Promise.resolve(operation).then(() => { fullscreen.value = Boolean(document.fullscreenElement); }).catch(() => { fullscreen.value = false; });
 }
 async function repairCode() {
+  if (repairing.value || session.ending) return;
+  repairing.value = true;
+  session.error = '';
   try {
     const { rotatePresenterCode } = await import('../services/presentationSession.js');
     const value = await rotatePresenterCode();
-    session.credential = { ...session.credential, presenterCode: value.presenterCode, presenterCodeExpiresAt: value.presenterCodeExpiresAt };
+    if (!value) return;
     showPairing.value = session.status === 'active';
-  } catch (error) { session.error = error?.message || 'A new pairing code could not be created.'; }
+  } catch (error) {
+    if (error?.name !== 'AbortError') session.error = error?.message || 'A new pairing code could not be created.';
+  } finally { repairing.value = false; }
 }
 async function endSession() {
   await leaveOrEndPresentation({ end: true });
@@ -188,10 +198,10 @@ watch(() => [state.value.revision, state.value.mode, state.value.selectedIdeaId,
   }
 });
 onMounted(async () => {
-  const credential = getActivePresentationCredential();
-  if (credential?.role === 'receiver') await restorePresentationSession();
   fullscreen.value = Boolean(document.fullscreenElement);
   clockTimer = setInterval(() => { now.value = Date.now(); }, 1000);
+  const credential = getActivePresentationCredential();
+  if (enabled && credential?.role === 'receiver') await restorePresentationSession();
 });
 onBeforeUnmount(() => { if (clockTimer) clearInterval(clockTimer); stopPresentationSession(); });
 </script>

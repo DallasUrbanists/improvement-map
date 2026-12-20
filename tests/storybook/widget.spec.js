@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test('the Component tests widget completes a selected story and its accessibility checks', async ({ page }) => {
-  const storyId = 'buttons-text-button--floating';
+  const storyId = 'components-actions-actionbutton--text';
   const outcomes = [];
   page.on('websocket', socket => socket.on('framereceived', ({ payload }) => {
     let data;
@@ -22,7 +22,7 @@ test('the Component tests widget completes a selected story and its accessibilit
   // pointer input; force the setting, then verify its result in the completed run.
   await accessibility.check({ force: true });
   await expect(accessibility).toBeChecked();
-  await page.getByRole('link', { name: 'Floating', exact: true }).click({ button: 'right' });
+  await page.getByRole('link', { name: 'Text', exact: true }).click({ button: 'right' });
   await page.getByRole('button', { name: 'Open context menu', exact: true }).click();
   const menu = page.getByRole('dialog', { name: 'Open context menu', exact: true });
   await menu.getByRole('button', { name: 'Start test run', exact: true }).click();

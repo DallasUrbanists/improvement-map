@@ -13,6 +13,7 @@ import {
   presentationWebSocketIsEnabled,
 } from './presentationApi.js';
 import { createPresentationSocket } from './presentationSocket.js';
+import { getStoredPresentationBrowseSnapshot, setStoredPresentationBrowseSnapshot } from './storage.js';
 
 const defaultState = () => createDefaultPresentationState();
 const session = reactive({
@@ -31,6 +32,8 @@ const session = reactive({
   lastSuccessAt: 0,
   error: '',
   errorCode: '',
+  ending: false,
+  endError: '',
   renderStatus: 'loading',
   renderError: null,
   // Revision zero is the initial display state. Never send -1 in receiver presence;
@@ -570,6 +573,8 @@ export function stopPresentationSession() {
   sessionEpoch++;
   operationGeneration++;
   stopped = true;
+  session.ending = false;
+  session.endError = '';
   clearTimers();
   invalidatePoll();
   socketClient?.stop();
@@ -651,10 +656,8 @@ export async function connectController(code) {
   startPresentationSession(credential, result);
   const epoch = sessionEpoch;
   let browseSnapshot = receiverSetupSnapshot;
-  try {
-    if (!browseSnapshot) browseSnapshot = JSON.parse(localStorage.getItem('presentation-browse-snapshot-v1') || 'null');
-    localStorage.removeItem('presentation-browse-snapshot-v1');
-  } catch { browseSnapshot = null; }
+  if (!browseSnapshot) browseSnapshot = getStoredPresentationBrowseSnapshot();
+  setStoredPresentationBrowseSnapshot(null);
   if (browseSnapshot?.selectedIdeaId || browseSnapshot?.camera) {
     try {
       let selectedIdeaId = null;
@@ -962,23 +965,37 @@ export async function rotatePresenterCode() {
 }
 
 export async function leaveOrEndPresentation({ end = false } = {}) {
+  if (session.ending) return false;
   const credential = session.credential;
   if (!credential) {
     clearActivePresentationCredential();
     resetSession();
-    return;
+    return true;
   }
   stopPresentationSession();
+  session.ending = true;
   const completionGeneration = operationGeneration;
   try {
     if (end && ['receiver', 'controller'].includes(credential.role)) await endPresentation(credential);
     else if (credential.role !== 'receiver') await leavePresentation(credential);
-  } finally {
-    if (completionGeneration === operationGeneration) {
-      clearPresentationCredentialIfMatches(credential);
-      resetSession();
+  } catch (error) {
+    if (completionGeneration !== operationGeneration) return false;
+    if (terminal(error)) {
+      terminateSession(error);
+      return true;
     }
+    // A lost response is not proof the TV session ended. Keep its credentials,
+    // resume synchronization and let the presenter explicitly retry.
+    startPresentationSession(credential, null);
+    session.endError = end
+      ? 'We could not confirm the presentation ended. Check your connection and try again.'
+      : 'We could not confirm you left the presentation. Check your connection and try again.';
+    return false;
   }
+  if (completionGeneration !== operationGeneration) return false;
+  clearPresentationCredentialIfMatches(credential);
+  resetSession();
+  return true;
 }
 
 export async function loadInitialFromCodeFragment(role) {

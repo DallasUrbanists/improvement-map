@@ -6,8 +6,8 @@ for (const motion of ['no-preference', 'reduce']) {
     await page.setViewportSize({ width: 967, height: 1004 });
     await page.emulateMedia({ reducedMotion: motion });
     await page.goto('/suggestion/2');
-    const tray = page.locator('.submission-detail-tray');
-    await expect(tray).toHaveAttribute('aria-busy', 'false');
+    const tray = page.locator('.idea-tray');
+    await expect(tray).not.toHaveAttribute('aria-busy', 'true');
     await expect(page.locator('.detail-description')).not.toHaveClass(/detail-description-revealing/);
     await page.evaluate(() => {
       const { Map, LatLng } = window.google.maps;
@@ -23,9 +23,10 @@ for (const motion of ['no-preference', 'reduce']) {
       window.__overlappingMotion = false;
       window.__synchronizedFrames = [];
       let heightAnimation;
-      const tray = document.querySelector('.submission-detail-tray');
-      const animate = tray.animate.bind(tray);
-      tray.animate = (...args) => {
+      const tray = document.querySelector('.idea-tray');
+      const shell = tray.parentElement;
+      const animate = shell.animate.bind(shell);
+      shell.animate = (...args) => {
         const animation = animate(...args);
         heightAnimation = animation;
         const sample = () => {
@@ -35,7 +36,7 @@ for (const motion of ['no-preference', 'reduce']) {
             height,
             cssHeight: getComputedStyle(tray).height,
             maxHeight: getComputedStyle(tray).maxHeight,
-            contentHeight: tray.querySelector('.map-tray-content').getBoundingClientRect().height,
+            contentHeight: tray.querySelector('.tray__body').getBoundingClientRect().height,
             progress: animation.effect.getComputedTiming().progress,
           });
           if (animation.playState === 'running') requestAnimationFrame(sample);
@@ -46,7 +47,7 @@ for (const motion of ['no-preference', 'reduce']) {
       let navigationStarted = false;
       const setCenter = Map.prototype.setCenter;
       Map.prototype.setCenter = function (center) {
-        const loading = document.querySelector('.submission-detail-tray')?.getAttribute('aria-busy') === 'true';
+        const loading = document.querySelector('.idea-tray')?.getAttribute('aria-busy') === 'true';
         if (loading) {
           if (!navigationStarted) window.__initialLatitude = this.getCenter().lat();
           navigationStarted = true;
@@ -55,7 +56,7 @@ for (const motion of ['no-preference', 'reduce']) {
             latitude: typeof center.lat === 'function' ? center.lat() : center.lat,
             progress: heightAnimation.playState === 'finished' ? 1 : heightAnimation.effect.getComputedTiming().progress,
           });
-          if (tray.getAnimations().some(animation => animation.playState === 'running')) {
+          if (shell.getAnimations().some(animation => animation.playState === 'running')) {
             window.__overlappingMotion = true;
           }
         }
@@ -75,7 +76,7 @@ for (const motion of ['no-preference', 'reduce']) {
     });
     await page.getByRole('button', { name: 'Next idea', exact: true }).focus();
     await page.keyboard.press('Enter');
-    await expect(tray).toHaveAttribute('aria-busy', 'false');
+    await expect(tray).not.toHaveAttribute('aria-busy', 'true');
     await expect(page.locator('.detail-description')).not.toHaveClass(/detail-description-revealing/);
     // Include the debounced ResizeObserver correction after the reveal ends.
     await page.waitForTimeout(300);

@@ -1,25 +1,27 @@
 <template>
-  <div class="space-y-2" :class="{ 'photo-slider-fill': fillAvailable }">
+  <div class="photo-slider" :class="{ 'photo-slider-fill': fillAvailable }">
     <div
       ref="photoViewer"
       data-testid="photo-swipe-viewer"
-      class="hide-scrollbar flex min-h-0 snap-x snap-mandatory gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain touch-pan-x"
-      :class="edgeToEdge ? '-mx-6 w-[calc(100%+3rem)] px-6' : 'w-full'"
+      class="hide-scrollbar photo-slider__viewer"
+      :class="edgeToEdge ? 'photo-slider__viewer--edge-to-edge' : 'photo-slider__viewer--contained'"
       :style="{ ...(fillAvailable ? {} : viewerStyle), scrollPaddingInline: edgeToEdge ? '1.5rem' : '0' }"
+      role="region"
+      tabindex="0"
       aria-label="Photos; swipe horizontally to browse"
       @scroll.passive="updateActivePhotoIndex"
     >
       <div
         v-for="(photo, index) in photos"
         :key="photo.id || index"
-        class="relative flex h-full w-full flex-none snap-start flex-col"
+        class="photo-slider__slide"
       >
-        <div class="relative min-h-0 w-full flex-grow overflow-hidden rounded-t-lg border border-zinc-200 bg-zinc-900 dark:border-zinc-700">
+        <div class="photo-slider__frame">
           <img
             :src="photo.dataUrl || photo.url"
             :alt="photo.caption || `Photo ${index + 1}`"
-            class="h-full w-full object-contain"
-            :class="{ 'cursor-pointer': !editable }"
+            class="photo-slider__image"
+            :class="{ 'photo-slider__image--preview': !editable }"
             @click="!editable && $emit('preview', index)"
           />
           <button
@@ -39,18 +41,18 @@
           @input="$emit('caption-change', index, $event.target.value)"
           placeholder="Add photo caption (optional)..."
           :aria-label="`Caption for photo ${index + 1}`"
-          class="w-full flex-shrink-0 rounded-b-lg rounded-t-none border border-t-0 border-zinc-200 bg-zinc-100 px-3 py-2 text-xs text-black placeholder-zinc-400 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+          class="photo-slider__caption-input"
         />
-        <p v-else-if="photo.caption" class="shrink-0 rounded-b-lg bg-zinc-100 px-3 py-2 text-xs dark:bg-zinc-800">
+        <p v-else-if="photo.caption" class="photo-slider__caption">
           {{ photo.caption }}
         </p>
       </div>
     </div>
-    <div v-if="photos.length > 1" class="flex items-center justify-center gap-3 text-xs text-zinc-500" aria-label="Photo navigation">
-      <button type="button" @click="scrollToPhoto(activeIndex - 1)" :disabled="activeIndex === 0" aria-label="Previous photo" class="px-1 py-1 text-zinc-700 disabled:opacity-40 dark:text-zinc-200">
+    <div v-if="photos.length > 1" class="photo-slider__navigation" aria-label="Photo navigation">
+      <button type="button" @click="scrollToPhoto(activeIndex - 1)" :disabled="activeIndex === 0" aria-label="Previous photo" class="photo-slider__navigation-button">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
-      <div class="flex items-center justify-center gap-2">
+      <div class="photo-slider__pagination">
         <button
           v-for="(_, index) in photos"
           :key="index"
@@ -58,12 +60,12 @@
           @click="scrollToPhoto(index)"
           :aria-label="`Show photo ${index + 1}`"
           :aria-current="activeIndex === index ? 'true' : undefined"
-          class="h-2 w-2 rounded-full transition-colors"
-          :class="activeIndex === index ? 'bg-blue-600' : 'bg-zinc-300 dark:bg-zinc-600'"
+          class="photo-slider__dot"
+          :class="activeIndex === index ? 'is-active' : undefined"
         ></button>
-        <span class="ml-1">{{ activeIndex + 1 }} / {{ photos.length }}</span>
+        <span class="photo-slider__count">{{ activeIndex + 1 }} / {{ photos.length }}</span>
       </div>
-      <button type="button" @click="scrollToPhoto(activeIndex + 1)" :disabled="activeIndex === photos.length - 1" aria-label="Next photo" class="px-1 py-1 text-zinc-700 disabled:opacity-40 dark:text-zinc-200">
+      <button type="button" @click="scrollToPhoto(activeIndex + 1)" :disabled="activeIndex === photos.length - 1" aria-label="Next photo" class="photo-slider__navigation-button">
         <i class="fa-solid fa-chevron-right"></i>
       </button>
     </div>
@@ -116,3 +118,31 @@ onMounted(() => scrollToPhoto(props.activeIndex, 'auto'));
 
 defineExpose({ scrollToPhoto });
 </script>
+
+<style scoped>
+.photo-slider { display: grid; gap: 8px; }
+.photo-slider__viewer { display: flex; min-height: 0; gap: 12px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; touch-action: pan-x; }
+.photo-slider__viewer--edge-to-edge { width: calc(100% + 3rem); margin-inline: -1.5rem; padding-inline: 1.5rem; }
+.photo-slider__viewer--contained { width: 100%; }
+.photo-slider__viewer:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.photo-slider__slide { position: relative; display: flex; width: 100%; height: 100%; flex: none; flex-direction: column; scroll-snap-align: start; }
+.photo-slider__frame { position: relative; width: 100%; min-height: 0; flex-grow: 1; overflow: hidden; border: 1px solid #e4e4e7; border-radius: .5rem .5rem 0 0; background: #18181b; }
+.dark .photo-slider__frame { border-color: #3f3f46; }
+.photo-slider__image { display: block; width: 100%; height: 100%; object-fit: contain; }
+.photo-slider__image--preview { cursor: pointer; }
+.photo-slider__caption-input, .photo-slider__caption { display: block; width: 100%; flex-shrink: 0; padding: 8px 12px; border: 1px solid #e4e4e7; border-top: 0; border-radius: 0 0 .5rem .5rem; background: #f4f4f5; color: #000; font-size: 12px; }
+.photo-slider__caption-input { min-height: 0; }
+.photo-slider__caption-input:focus { outline: none; }
+.photo-slider__caption-input::placeholder { color: #a1a1aa; }
+.dark .photo-slider__caption-input, .dark .photo-slider__caption { border-color: #3f3f46; background: #27272a; color: #fff; }
+.photo-slider__navigation { display: flex; align-items: center; justify-content: center; gap: 12px; color: #71717a; font-size: 12px; }
+.dark .photo-slider__navigation { color: #c1c9c3; }
+.photo-slider__navigation-button { padding: 4px; border: 0; background: transparent; color: #3f3f46; cursor: pointer; }
+.photo-slider__navigation-button:disabled { opacity: .4; cursor: default; }
+.dark .photo-slider__navigation-button { color: #e4e4e7; }
+.photo-slider__pagination { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.photo-slider__dot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: #d4d4d8; transition: background-color 150ms ease; }
+.dark .photo-slider__dot { background: #52525b; }
+.photo-slider__dot.is-active { background: #2563eb; }
+.photo-slider__pagination > span { margin-left: 4px; }
+</style>

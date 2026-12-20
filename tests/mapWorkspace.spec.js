@@ -140,12 +140,12 @@ test('one map stays mounted across list, details, and every Submit step', { tag:
   await page.getByRole('button', { name: 'Close idea', exact: true }).click();
   await expect(list).toBeVisible();
   await mapState(page);
-  await page.getByRole('dialog', { name: 'Browse ideas', exact: true }).getByRole('button', { name: 'Close', exact: true }).click();
+  await list.getByRole('button', { name: 'Close', exact: true }).click();
   await page.getByRole('button', { name: 'New', exact: true }).click();
   await page.getByTestId('pin-and-continue').click();
   await expect(page.getByRole('dialog', { name: 'Attach photos', exact: true })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Current address' })).toHaveAttribute('readonly', '');
-  await expect(page.getByRole('button', { name: 'Current location', exact: true })).toBeVisible();
+  await expect(page.locator('.address-bar__address .inline-button-action')).toBeVisible();
   await page.getByRole('button', { name: 'Skip photos', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Describe your idea', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Next', exact: true }).click();
@@ -201,9 +201,11 @@ test('map failure and denied GPS leave the list and sort controls usable', async
   await page.goto('/?view=list');
   await expect(page.getByRole('dialog', { name: 'Browse ideas' })).toBeVisible();
   await expect(page.getByRole('status').filter({ hasText: 'map could not be loaded' })).toBeVisible();
-  await page.getByRole('button', { name: 'Nearest to me' }).click();
-  await expect(page.getByRole('button', { name: 'Newest', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('tab', { name: 'Nearby' }).click();
   await expect(page.getByRole('button', { name: 'Retry location' })).toBeVisible();
+  await expect(page.getByText('Your location is unavailable. Showing newest ideas.')).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Newest', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: 'Nearby', exact: true })).toHaveAttribute('aria-selected', 'false');
   await expect(page.getByText('Suggestion 1', { exact: true })).toBeVisible();
 });
 
@@ -220,7 +222,7 @@ test('submission failure can retry successfully without replacing the shared map
   await page.evaluate(() => { window.__submissionSucceeds = true; });
   await page.getByRole('button', { name: 'Retry submission', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Submission complete!' })).toBeVisible();
-  await page.getByRole('button', { name: 'View suggestion', exact: true }).click();
+  await page.getByRole('button', { name: 'View idea', exact: true }).click();
   await expect(page.getByRole('complementary', { name: 'Idea details', exact: true })).toBeVisible();
   expect((await mapState(page)).count).toBe(1);
 });

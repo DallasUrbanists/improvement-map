@@ -32,6 +32,7 @@ const errorMessage = ref('');
 let map = null;
 let marker = null;
 let idleListener = null;
+let readyTimer = null;
 let disposed = false;
 let applyingProps = false;
 let ignoreInitialIdle = true;
@@ -92,9 +93,11 @@ function animateCameraTo(target) {
   return new Promise(resolve => {
     let mapIdle = false;
     let finished = false;
+    let deadline;
     const finish = () => {
       if (finished) return;
       finished = true;
+      clearTimeout(deadline);
       cameraAnimationIdleListener?.remove?.();
       cameraAnimationIdleListener = null;
       cameraAnimationActive = false;
@@ -111,12 +114,20 @@ function animateCameraTo(target) {
         && Math.abs(camera.zoom - target.zoom) < .001) finish();
     };
     cameraAnimationResolve = finish;
-    cameraAnimationIdleListener = map.addListener('idle', () => {
-      mapIdle = true;
-      finishWhenReady();
-    });
-    map.panTo({ lat: target.latitude, lng: target.longitude });
-    map.setZoom(target.zoom);
+    // The SDK may never emit idle, or snap to a different camera than requested.
+    // A delayed map must not keep the entire remote inert.
+    deadline = setTimeout(finish, 3500);
+    try {
+      cameraAnimationIdleListener = map.addListener('idle', () => {
+        mapIdle = true;
+        finishWhenReady();
+      });
+      map.panTo({ lat: target.latitude, lng: target.longitude });
+      map.setZoom(target.zoom);
+    } catch {
+      finish();
+      setStatus('error');
+    }
   });
 }
 
@@ -217,7 +228,7 @@ async function mountMap() {
       zoom: props.camera.zoom,
       mapTypeId: hybrid ? maps.MapTypeId.HYBRID : maps.MapTypeId.ROADMAP,
       styles: getMapStyles(props.theme === 'dark', hybrid ? 'hybrid' : 'roadmap', props.camera.zoom),
-    disableDefaultUI: props.role === 'receiver',
+      disableDefaultUI: props.role === 'receiver',
       streetViewControl: false,
       mapTypeControl: false,
       fullscreenControl: false,
@@ -230,7 +241,11 @@ async function mountMap() {
     });
     updateMapTheme(map, props.theme === 'dark', hybrid ? 'hybrid' : 'roadmap');
     setMapRailsVisible(map, props.rails);
+    readyTimer = setTimeout(() => {
+      if (!disposed && status.value === 'loading') setStatus('error');
+    }, 12000);
     idleListener = map.addListener('idle', () => {
+      clearTimeout(readyTimer);
       if (status.value !== 'ready') setStatus('ready');
       onIdle();
     });
@@ -292,6 +307,7 @@ watch([
 onMounted(mountMap);
 onBeforeUnmount(() => {
   disposed = true;
+  clearTimeout(readyTimer);
   cameraAnimationIdleListener?.remove?.();
   cameraAnimationResolve?.();
   idleListener?.remove?.();

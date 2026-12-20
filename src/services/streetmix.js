@@ -26,7 +26,8 @@ export function canReplaceStreetmix(suggestion, user, staff) {
 }
 export async function streetmixRequest(path, { operation, signal } = {}) {
   const timeout = new AbortController();
-  const timer = setTimeout(() => timeout.abort(), 120000);
+  // Reads should recover quickly. A generation POST can legitimately take a minute.
+  const timer = setTimeout(() => timeout.abort(), operation ? 120000 : 15000);
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
       method: operation ? 'POST' : 'GET',
@@ -38,10 +39,13 @@ export async function streetmixRequest(path, { operation, signal } = {}) {
       signal: signal ? AbortSignal.any([signal, timeout.signal]) : timeout.signal,
       cache: 'no-store',
     });
-    const body = await response.json();
+    const body = await response.json().catch(() => null);
+    if (response.ok && (!body || typeof body !== 'object' || Array.isArray(body))) {
+      throw new Error('Invalid Streetmix response.');
+    }
     const retry = response.headers.get('Retry-After');
     const retryMs = retry === null ? 0 : /^\d+(\.\d+)?$/.test(retry) ? Number(retry) * 1000 : Math.max(0, Date.parse(retry) - Date.now()) || 0;
-    return { body, status: response.status, etag: response.headers.get('ETag'), retryMs };
+    return { body: body || {}, status: response.status, etag: response.headers.get('ETag'), retryMs };
   } finally { clearTimeout(timer); }
 }
 
