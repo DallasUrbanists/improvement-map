@@ -1,0 +1,19 @@
+{
+  "device": "Desktop Chrome",
+  "release": "62cc2bae0edb89211af95e80ab1a0edf86cf7af3",
+  "appCheckStatus": [
+    403
+  ],
+  "mapsBlocked": 1,
+  "overpass503": [
+    "overpass.openstreetmap.fr",
+    "overpass.private.coffee"
+  ],
+  "summary503": 0,
+  "interceptedIdeas": 0,
+  "verifiedHeader": false,
+  "unexpectedWrites": 0,
+  "pageErrors": [],
+  "result": "blocked by verification, draft preserved",
+  "draftPreserved": true
+}

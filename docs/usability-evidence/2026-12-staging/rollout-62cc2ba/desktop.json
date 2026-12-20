@@ -1,0 +1,13 @@
+{
+  "sha": "62cc2bae0edb89211af95e80ab1a0edf86cf7af3",
+  "refused": true,
+  "events": [
+    [
+      "App Check",
+      403
+    ]
+  ],
+  "diagnostics": [
+    "attestation rejected"
+  ]
+}

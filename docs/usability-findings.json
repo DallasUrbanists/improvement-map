@@ -415,8 +415,8 @@
       "states": ["browse-list", "submit-review"],
       "devices": ["desktop-chromium"],
       "reproduction": "Open Browse on staging in a fresh automated desktop Chromium context with normal App Check enabled.",
-      "evidence": "Staging returned HTTP 403 for the App Check exchange before the list GET. Retry also failed. Both mobile automation profiles passed.",
-      "decision": "Show a verification-specific error and preserve cached results and drafts locally. Confirm staging in an ordinary desktop session and check the App Check metrics before attributing the failure to real users.",
+      "evidence": "See docs/deployment/staging-usability-2026-12-20.md. Headless desktop Chromium received HTTP 403 on attestation with and without interception. Desktop Edge retrieved the new idea and decoded its photo. Both mobile profiles verified successfully.",
+      "decision": "Keep verification enforced. Explain throttling, retain drafts and show cached data when available. The per-request provider assessment remains unknown. Monitor ordinary browser reports separately from automated runs.",
       "regression": "tests/ux/live.spec.js and tests/api-startup.spec.js"
     },
     {

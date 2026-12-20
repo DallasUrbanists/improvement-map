@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { createSpeechRecorder } from '../src/services/speechRecognition.js';
+import { installWorkspaceMaps, clustererModule } from './fixtures/workspaceMaps.js';
 
 function harness({ shortSessions = false, unsupported = false } = {}) {
   let timestamp = 0;
@@ -262,6 +263,11 @@ test('speech controller ignores rapid duplicate starts and recovers from thrown 
 });
 
 test('speech UI can cancel startup and abort recording when its cached view is left', async ({ page }) => {
+  // Reopening the draft uses the map pin. Keep this speech test independent
+  // of external Maps availability and the separate manual-location journey.
+  await page.addInitScript(installWorkspaceMaps);
+  await page.route(/\/node_modules\/\.vite\/deps\/@googlemaps_markerclusterer\.js/, route =>
+    route.fulfill({ contentType: 'application/javascript', body: clustererModule }));
   await page.addInitScript(() => {
     window.speechSessions = [];
     class Recognition {

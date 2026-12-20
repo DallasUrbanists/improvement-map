@@ -79,6 +79,11 @@ test('Representatives selection loads contacts and follows idea navigation', asy
   await expect(page.getByRole('link', { name: 'Call: +12145550100' })).toHaveText('+12145550100');
   await expect(page.getByRole('link', { name: 'Website: https://example.invalid/office' })).toHaveAttribute('href', 'https://example.invalid/office');
   await expect(page.getByRole('link', { name: 'Website: https://example.invalid/office' })).toHaveText('https://example.invalid/office');
+  // On a narrow tray the contact panel opens over the section controls.
+  const contactToggle = page.locator('.representative-contact-menu summary');
+  await contactToggle.press('Escape');
+  await expect(contactToggle).toBeFocused();
+  await expect(page.locator('.representative-contact-options')).toBeHidden();
   await page.getByRole('button', { name: 'Photos', exact: true }).click();
   await representatives.click();
   expect(await page.evaluate(() => window.__representativeRequests)).toEqual(['1']);

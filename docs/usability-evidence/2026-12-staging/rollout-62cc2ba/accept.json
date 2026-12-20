@@ -1,0 +1,31 @@
+{
+  "sha": "62cc2bae0edb89211af95e80ab1a0edf86cf7af3",
+  "attestation": [
+    200
+  ],
+  "list": [
+    200,
+    200,
+    200,
+    200
+  ],
+  "overpass": [
+    "overpass.openstreetmap.fr",
+    "overpass.private.coffee"
+  ],
+  "summary": 1,
+  "signing": [
+    200
+  ],
+  "upload": [
+    200
+  ],
+  "post": [
+    201
+  ],
+  "unexpected": [],
+  "errors": [],
+  "stage": "saved and verified",
+  "localImages": 2,
+  "idea": "4"
+}

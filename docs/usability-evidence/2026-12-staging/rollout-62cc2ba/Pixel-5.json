@@ -1,0 +1,19 @@
+{
+  "device": "Pixel 5",
+  "release": "62cc2bae0edb89211af95e80ab1a0edf86cf7af3",
+  "appCheckStatus": [
+    200
+  ],
+  "mapsBlocked": 1,
+  "overpass503": [
+    "overpass.openstreetmap.fr",
+    "overpass.private.coffee"
+  ],
+  "summary503": 1,
+  "interceptedIdeas": 1,
+  "verifiedHeader": true,
+  "unexpectedWrites": 0,
+  "pageErrors": [],
+  "result": "passed, simulated submission only",
+  "draftPreserved": false
+}
